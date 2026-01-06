@@ -1,6 +1,8 @@
+import "./globals.css";
+import { Toaster } from "@/components/ui/sonner";
 import { base, handwriting, heading } from "../constants";
 import { cn, generateMetadata } from "../utils";
-import "./globals.css";
+import Providers from "@/components/global/providers";
 export const metadata = generateMetadata();
 
 export default function RootLayout({
@@ -12,14 +14,16 @@ export default function RootLayout({
         <html lang="en" suppressHydrationWarning>
             <body
                 className={cn(
-                    "min-h-screen bg-background text-foreground antialiased font-heading overflow-x-hidden !scrollbar-hide",
+                    "min-h-dvh bg-background text-foreground font-base antialiased overflow-x-hidden dark",
                     base.variable,
                     heading.variable,
                     handwriting.variable,
                 )}
             >
-                    {/* <Toaster richColors theme="dark" position="top-right" /> */}
+                <Providers>
+                    <Toaster richColors theme="dark" position="top-right" />
                     {children}
+                </Providers>
             </body>
         </html>
     );

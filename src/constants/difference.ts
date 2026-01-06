@@ -1,17 +1,17 @@
 export const OTHER_TOOLS = [
-    "Everything scattered",
-    "Steep learning curve",
-    "Messy task views",
-    "Extra tools needed",
-    "Hard to stay aligned",
-    "Limited integrations",
+    "One-size-fits-all plans",
+    "Hard-to-interpret data",
+    "Manual tracking overload",
+    "No adaptive guidance",
+    "Limited motivation tools",
+    "Little social context",
 ];
 
-export const AVENTO_FEATURES = [
-    "Everything together",
-    "Quick to learn",
-    "Clear task planning",
-    "Built-in invoicing",
-    "Smooth collaboration",
-    "Works with 20+ tools",
+export const KIVO_FEATURES = [
+    "Personalized AI-assisted plans",
+    "Clear progress visualization",
+    "Simple daily tracking",
+    "Adaptive goal recommendations",
+    "Built-in motivation & insights",
+    "Optional social comparison",
 ];

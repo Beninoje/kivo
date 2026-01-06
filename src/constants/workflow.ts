@@ -2,16 +2,16 @@ export const WORKFLOW_STEPS = [
     {
         number: "1",
         title: "Capture",
-        description: "Add your clients, projects, tasks, and files in one place",
+        description: "Enter your lifestyle, preferences, and goals in one place",
     },
     {
         number: "2",
-        title: "Organize",
-        description: "Plan work, assign tasks and keep everything structured",
+        title: "Plan",
+        description: "Receive personalized workout and meal plans tailored to you",
     },
     {
         number: "3",
-        title: "Deliver",
-        description: "Track progress, share updates, and deliver work on time",
+        title: "Progress",
+        description: "Track activity, visualize results, and adapt goals over time",
     },
 ];
