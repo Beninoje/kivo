@@ -3,6 +3,12 @@
 
 @custom-variant dark (&:is(.dark *));
 
+[data-clerk-toast-root],
+.cl-toast-root,
+.cl-toast {
+  display: none !important;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -209,6 +215,7 @@ h6 {
 .rotating-border {
   position: relative;
 }
+
 
 .rotating-border::before {
   content: '';

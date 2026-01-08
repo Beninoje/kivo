@@ -3,6 +3,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { base, handwriting, heading } from "../constants";
 import { cn, generateMetadata } from "../utils";
 import Providers from "@/components/global/providers";
+import { ClerkProvider } from "@clerk/nextjs";
 export const metadata = generateMetadata();
 
 export default function RootLayout({
@@ -11,20 +12,23 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="en" suppressHydrationWarning>
-            <body
-                className={cn(
-                    "min-h-dvh bg-background text-foreground font-base antialiased overflow-x-hidden dark",
-                    base.variable,
-                    heading.variable,
-                    handwriting.variable,
-                )}
-            >
-                <Providers>
-                    <Toaster richColors theme="dark" position="top-right" />
-                    {children}
-                </Providers>
-            </body>
-        </html>
+        <ClerkProvider>
+            <Providers>
+                <html lang="en" className="scrollbar" suppressHydrationWarning>
+                    <body
+                        className={cn(
+                            "min-h-dvh bg-background text-foreground font-base antialiased overflow-x-hidden dark",
+                            base.variable,
+                            heading.variable,
+                            handwriting.variable,
+                        )}
+                        suppressHydrationWarning
+                    >
+                        <Toaster richColors position="bottom-right" />
+                            {children}
+                    </body>
+                </html>
+            </Providers>
+        </ClerkProvider>
     );
 };

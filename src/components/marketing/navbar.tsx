@@ -3,7 +3,7 @@
 import { cn } from "@/utils";
 import { ArrowRightIcon, MenuIcon, XIcon } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, use } from 'react';
 import { usePathname } from "next/navigation";
 import Icons from "../global/icons";
 import Wrapper from "../global/wrapper";
@@ -13,10 +13,11 @@ import { NAV_LINKS, Routes } from "@/constants";
 import { motion } from "motion/react";
 import { useIsMobile } from "@/hooks";
 import Image from "next/image";
-
+import { useUser } from '@clerk/nextjs';
 const Navbar = () => {
 
     const [isOpen, setIsOpen] = useState<boolean>(false);
+    const {user} = useUser();
 
     useEffect(() => {
         if (isOpen) {
@@ -29,6 +30,7 @@ const Navbar = () => {
             document.body.style.overflow = '';
         };
     }, [isOpen]);
+
 
     return (
         <div className="relative w-full h-full">
@@ -61,9 +63,10 @@ const Navbar = () => {
                         </div>
 
                         <div className="flex items-center gap-2 lg:gap-3">
-                            <Link href={Routes.Dashboard}>
+                            
+                            <Link href={ user ? Routes.Dashboard :Routes.SignUp}>
                                 <Button variant="white" className="hidden lg:flex">
-                                    Start for free
+                                    {user ? "Dashboard" : "Start for free"}
                                 </Button>
                             </Link>
                             <Button
