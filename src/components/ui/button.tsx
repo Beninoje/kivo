@@ -4,7 +4,7 @@ import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
 import { motion } from "motion/react"
-import { cn } from "@/utils"
+import { cn } from "@/utils/index"
 import { ArrowRightIcon } from "lucide-react"
 
 const buttonVariants = cva(

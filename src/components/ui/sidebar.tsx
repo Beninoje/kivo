@@ -6,7 +6,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { PanelLeftIcon } from "lucide-react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
-import { cn } from "@/utils"
+import { cn } from "@/utils/index"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
@@ -24,6 +24,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import Image from "next/image"
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state"
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
@@ -266,7 +267,7 @@ function SidebarTrigger({
       data-slot="sidebar-trigger"
       variant="ghost"
       size="icon"
-      className={cn("size-7", className)}
+      className={cn("size-9", className)}
       onClick={(event) => {
         onClick?.(event)
         toggleSidebar()
@@ -332,14 +333,46 @@ function SidebarInput({
   )
 }
 
-function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
+function SidebarHeader({ className }: React.ComponentProps<"div">) {
+  const { open } = useSidebar()
+  const { toggleSidebar } = useSidebar()
   return (
-    <div
-      data-slot="sidebar-header"
-      data-sidebar="header"
-      className={cn("flex flex-col gap-2 p-2", className)}
-      {...props}
-    />
+    <div className={`flex items-center ${open ? "justify-between" : "justify-center"} px-3 pt-6 pb-3`}>
+        <div className="flex items-center gap-2">
+          {open ? (
+            <>
+              <Image
+                src="/icons/kivo.png"
+                alt="Kivo Logo"
+                width={24}
+                height={24}
+              />
+              <span className="text-xl font-semibold">Kivo</span>
+            </>
+          ) : (
+            
+            <Button 
+              variant="ghost"
+              className="w-10 h-10 p-2"
+              onClick={() => {
+                toggleSidebar()
+              }}
+            >
+              <Image
+                src="/icons/kivo.png"
+                alt="Toggle Sidebar"
+                width={100}
+                height={100}
+                className="w-full"
+              />
+            </Button>
+          )}
+        </div>
+
+        {open && (
+          <SidebarTrigger />
+        )}
+      </div>
   )
 }
 
