@@ -1,6 +1,6 @@
 "use client"
 
-import { ChevronRight, type LucideIcon } from "lucide-react"
+import { Bot, ChartLine, ChevronRight, Dumbbell, Home, LayoutDashboard, type LucideIcon } from "lucide-react"
 
 import {
   Collapsible,
@@ -34,9 +34,20 @@ export function NavMain({
 }) {
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>Platform</SidebarGroupLabel>
+      <SidebarGroupLabel>Main</SidebarGroupLabel>
       <SidebarMenu>
-        {items.map((item) => (
+        <SidebarMenuItem>
+          <a href="/dashboard" >
+            <SidebarMenuButton className="cursor-pointer">
+              <Home/>
+              <span className="">Home</span>
+            </SidebarMenuButton>
+          </a>
+        </SidebarMenuItem>
+      </SidebarMenu>
+        <SidebarGroupLabel>Plans</SidebarGroupLabel>
+        <SidebarMenu>
+          {items.map((item) => (
           <Collapsible
             key={item.title}
             asChild
@@ -67,7 +78,29 @@ export function NavMain({
             </SidebarMenuItem>
           </Collapsible>
         ))}
-      </SidebarMenu>
+          </SidebarMenu>
+        <SidebarGroupLabel>Create</SidebarGroupLabel>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <a href="/dashboard/generate" >
+              <SidebarMenuButton className="cursor-pointer">
+                <Bot/>
+                <span className="">Generate Plan</span>
+              </SidebarMenuButton>
+            </a>
+          </SidebarMenuItem>
+          </SidebarMenu>
+          <SidebarGroupLabel>Track</SidebarGroupLabel>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <a href="/dashboard/progress" >
+                  <SidebarMenuButton className="cursor-pointer">
+                    <ChartLine />
+                    <span className="">Progress</span>
+                  </SidebarMenuButton>
+                </a>
+              </SidebarMenuItem>
+            </SidebarMenu>
     </SidebarGroup>
   )
 }

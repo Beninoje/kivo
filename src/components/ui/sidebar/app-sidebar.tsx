@@ -2,10 +2,12 @@
 
 import * as React from "react"
 import {
+  Apple,
   AudioWaveform,
   BookOpen,
   Bot,
   Command,
+  Dumbbell,
   Frame,
   GalleryVerticalEnd,
   Map,
@@ -32,105 +34,43 @@ import Image from "next/image"
 
 // This is sample data.
 const data = {
-  teams: [
-    {
-      name: "Acme Inc",
-      logo: GalleryVerticalEnd,
-      plan: "Enterprise",
-    },
-    {
-      name: "Acme Corp.",
-      logo: AudioWaveform,
-      plan: "Startup",
-    },
-    {
-      name: "Evil Corp.",
-      logo: Command,
-      plan: "Free",
-    },
-  ],
   navMain: [
     {
-      title: "Playground",
+      title: "My Workout Plans",
       url: "#",
-      icon: SquareTerminal,
+      icon: Dumbbell,
       isActive: true,
       items: [
         {
-          title: "History",
+          title: "Push",
           url: "#",
         },
         {
-          title: "Starred",
+          title: "Pull",
           url: "#",
         },
         {
-          title: "Settings",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Models",
-      url: "#",
-      icon: Bot,
-      items: [
-        {
-          title: "Genesis",
-          url: "#",
-        },
-        {
-          title: "Explorer",
-          url: "#",
-        },
-        {
-          title: "Quantum",
+          title: "Legs",
           url: "#",
         },
       ],
     },
     {
-      title: "Documentation",
+      title: "My Diet Plans",
       url: "#",
-      icon: BookOpen,
+      icon: Apple,
+      isActive: true,
       items: [
         {
-          title: "Introduction",
+          title: "Breakfast",
           url: "#",
         },
         {
-          title: "Get Started",
+          title: "Lunch",
           url: "#",
         },
         {
-          title: "Tutorials",
-          url: "#",
-        },
-        {
-          title: "Changelog",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Settings",
-      url: "#",
-      icon: Settings2,
-      items: [
-        {
-          title: "General",
-          url: "#",
-        },
-        {
-          title: "Team",
-          url: "#",
-        },
-        {
-          title: "Billing",
-          url: "#",
-        },
-        {
-          title: "Limits",
+          title: "Dinner",
           url: "#",
         },
       ],
@@ -161,7 +101,7 @@ export function AppSidebar({ user, ...props }: React.ComponentProps<typeof Sideb
       <SidebarHeader className="pl-4 pt-6 pb-2"/>
       <SidebarContent>
         <NavMain items={data.navMain} />
-        <NavProjects projects={data.projects} />
+        {/* <NavProjects projects={data.projects} /> */}
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={user} />
