@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  clerkId   String   @unique
+  firstName String
+  lastName  String
+  email     String   @unique
+
+  createdAt DateTime @default(now())
+  fitnessProfile FitnessProfile?
+}
+
+model FitnessProfile{
+  id            Int      @id @default(autoincrement())
+  userId        Int      @unique
+  age           Int
+  heightCm      Float
+  weightKg      Float
+
+  activityLevel ActivityLevel?
+  experience    TrainingExperience?
+
+  primaryGoal FitnessGoal?
+  targetWeightKg Float?
+
+  dietaryRestrictions DietaryRestriction?
+  
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
+enum Sex {
+  MALE
+  FEMALE
+}
+enum ActivityLevel {
+  SEDENTARY      
+  LIGHT          
+  MODERATE       
+  VERY_ACTIVE    
+  ATHLETE
+}
+enum TrainingExperience {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+enum FitnessGoal {
+  FAT_LOSS
+  MUSCLE_GAIN
+  STRENGTH
+  ENDURANCE
+  RECOMPOSITION
+  GENERAL_FITNESS
+}
+enum DietaryRestriction {
+  NONE
+  KOSHER
+  GLUTEN_FREE
+  LACTOSE_FREE
+  DAIRY_FREE
+  NUT_FREE
+  EGG_FREE
+  SOY_FREE
+  SHELLFISH_FREE
+}
+
+
