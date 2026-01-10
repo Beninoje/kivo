@@ -8,6 +8,8 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from '../ui/input-otp';
 import { Button } from '../ui/button';
 import { Eye, EyeOff, LoaderIcon } from 'lucide-react';
 import { Input } from '../ui/input';
+import { trpc } from '@/utils/trpc';
+import { createUser } from '@/actions/auth/create-user';
 
 const SignupForm = () => {
     const router = useRouter();
@@ -21,6 +23,7 @@ const SignupForm = () => {
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [isVerifying, setIsVerifying] = useState<boolean>(false);
     
+
     const handleSignUp = async (e: React.FormEvent) => {
 
         e.preventDefault();
@@ -82,6 +85,13 @@ const SignupForm = () => {
          });
          if(completeSignUp.status === "complete"){
             await setActive!({ session: completeSignUp.createdSessionId });
+            
+            await createUser({
+                firstName,
+                lastName,
+                email,
+                clerkId: completeSignUp.createdUserId || '',
+            });
             toast.success("Account verified successfully");
             router.push("/dashboard");
          }

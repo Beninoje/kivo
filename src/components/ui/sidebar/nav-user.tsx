@@ -31,9 +31,17 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { User } from "@clerk/nextjs/server"
+import { useRouter } from "next/navigation"
+import { useAuth } from "@clerk/nextjs"
 
 export function NavUser({user}: {user: User}) {
   const { isMobile } = useSidebar()
+  const router = useRouter();
+  const { signOut } = useAuth();
+  const handleSignOut = async () => {
+        await signOut();
+        router.push('/'); 
+    };
 
   return (
     <SidebarMenu>
@@ -90,7 +98,7 @@ export function NavUser({user}: {user: User}) {
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
+            <DropdownMenuItem onClick={handleSignOut}>
               <LogOut />
               Log out
             </DropdownMenuItem>
