@@ -34,7 +34,7 @@ const SignupForm = () => {
         setIsLoading(true);
         try {
 
-            await signUp!.create({
+             await signUp!.create({
                 emailAddress: email,
                 password: password,
                 firstName: firstName,
@@ -86,12 +86,7 @@ const SignupForm = () => {
          if(completeSignUp.status === "complete"){
             await setActive!({ session: completeSignUp.createdSessionId });
             
-            await createUser({
-                firstName,
-                lastName,
-                email,
-                clerkId: completeSignUp.createdUserId || '',
-            });
+            // Make valid attribute TRUE on user
             toast.success("Account verified successfully");
             router.push("/dashboard");
          }
