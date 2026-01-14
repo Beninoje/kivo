@@ -34,36 +34,28 @@ import { User } from "@clerk/nextjs/server"
 import { useRouter } from "next/navigation"
 import { useAuth, useUser } from "@clerk/nextjs"
 
-export function NavUser() {
-  const { user, isLoaded } = useUser();
-    
+type Props = {
+  user: {
+    id: string;
+    firstName: string | null;
+    lastName: string | null;
+    email: string | null;
+    imageUrl: string | null;
+  };
+};
   
+
+
+export function NavUser({user}: Props) {
+  console.log("NavUser user:", user);
   const { isMobile } = useSidebar()
   const router = useRouter();
   const { signOut } = useAuth();
   const handleSignOut = async () => {
-        await signOut();
-        router.push('/'); 
-    };
+    await signOut();
+    router.push('/'); 
+  };
 
-    if (!isLoaded) {
-    return (
-      <SidebarMenu>
-        <SidebarMenuItem>
-          <SidebarMenuButton
-            size="lg"
-            className="flex items-center gap-2 animate-pulse"
-          >
-            <div className="h-8 w-8 rounded-lg bg-gray-300" />
-            <div className="flex flex-col flex-1 gap-1">
-              <div className="h-4 w-24 rounded bg-gray-300" />
-              <div className="h-3 w-32 rounded bg-gray-200" />
-            </div>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      </SidebarMenu>
-    )
-  }
 
   return (
     <SidebarMenu>
@@ -79,7 +71,7 @@ export function NavUser() {
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">{user.firstName} {user.lastName}</span>
-                <span className="truncate text-xs">{user.emailAddresses[0]?.emailAddress}</span>
+                <span className="truncate text-xs">{user.email}</span>
               </div>
               <ChevronsUpDown className="ml-auto size-4" />
             </SidebarMenuButton>
@@ -97,7 +89,7 @@ export function NavUser() {
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">{user.firstName} {user.lastName}</span>
-                  <span className="truncate text-xs">{user.emailAddresses[0]?.emailAddress}</span>
+                  <span className="truncate text-xs">{user.email}</span>
                 </div>
               </div>
             </DropdownMenuLabel>

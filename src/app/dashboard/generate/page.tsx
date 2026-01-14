@@ -8,6 +8,10 @@ const Generate = () => {
   const [callStarted, setCallStarted] = React.useState(false)
   const { user, isLoaded } = useUser()
   if (!isLoaded) return null
+
+  const toggleCall = () => {
+    setCallStarted(!callStarted)
+  }
   return (
     <div className="flex h-full justify-center items-center mx-auto max-w-7xl px-6 space-y-10">
       <div className="flex flex-col gap-3">
@@ -53,7 +57,7 @@ const Generate = () => {
         )}
        
         <div className="pt-4 flex justify-center">
-          <Button variant="outline" className='rounded-md ' onClick={() => setCallStarted(true)}>Start Call</Button>
+          <Button variant={`${callStarted ? "destructive" : "outline"}`} className={` rounded-md`} onClick={toggleCall}>{callStarted ? "End Call" : "Start Call"}</Button>
         </div>
       </div>
     </div>

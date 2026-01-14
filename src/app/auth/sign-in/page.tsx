@@ -9,7 +9,6 @@ const SignInPage = () => {
         <div className="flex flex-col items-start max-w-lg mx-auto h-dvh overflow-hidden pt-4 md:pt-20">
             <div className="flex items-center w-full py-8 border-b border-border/80">
                 <Link href="/" className="flex items-center gap-x-2">
-                    {/* <Icons.logo className="w-9 h-9" /> */}
                     <Image src="/icons/kivo.png" alt="Kivo Logo" width={24} height={24} />
                     <h1 className="text-lg font-medium">
                         Kivo
