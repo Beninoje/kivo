@@ -201,7 +201,9 @@ h6 {
 .bg-blue{
   background-color: #0055FF;
 }
-
+.text-blue{
+  color: #0055FF;
+}
 .rotating-border::after {
   content: '';
   position: absolute;

@@ -11,7 +11,9 @@ const DashboardLayout = ({children}: {children: React.ReactNode}) => {
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset>
-        {children}
+        <main className='flex-1 bg-neutral-800'>
+          {children}
+        </main>
       </SidebarInset>
     </SidebarProvider>
   )
