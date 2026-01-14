@@ -32,9 +32,12 @@ import {
 } from "@/components/ui/sidebar"
 import { User } from "@clerk/nextjs/server"
 import { useRouter } from "next/navigation"
-import { useAuth } from "@clerk/nextjs"
+import { useAuth, useUser } from "@clerk/nextjs"
 
-export function NavUser({user}: {user: User}) {
+export function NavUser() {
+  const { user, isLoaded } = useUser();
+    
+  
   const { isMobile } = useSidebar()
   const router = useRouter();
   const { signOut } = useAuth();
@@ -42,6 +45,25 @@ export function NavUser({user}: {user: User}) {
         await signOut();
         router.push('/'); 
     };
+
+    if (!isLoaded) {
+    return (
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            size="lg"
+            className="flex items-center gap-2 animate-pulse"
+          >
+            <div className="h-8 w-8 rounded-lg bg-gray-300" />
+            <div className="flex flex-col flex-1 gap-1">
+              <div className="h-4 w-24 rounded bg-gray-300" />
+              <div className="h-3 w-32 rounded bg-gray-200" />
+            </div>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    )
+  }
 
   return (
     <SidebarMenu>

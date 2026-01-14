@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/sidebar"
 import { User } from "@clerk/nextjs/server"
 import Image from "next/image"
+import { useUser } from "@clerk/nextjs"
 
 // This is sample data.
 const data = {
@@ -95,7 +96,8 @@ const data = {
   ],
 }
 
-export function AppSidebar({ user, ...props }: React.ComponentProps<typeof Sidebar> & { user: User }) {
+export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+   
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader className="pl-4 pt-6 pb-2"/>
@@ -104,7 +106,7 @@ export function AppSidebar({ user, ...props }: React.ComponentProps<typeof Sideb
         {/* <NavProjects projects={data.projects} /> */}
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={user} />
+        <NavUser />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
