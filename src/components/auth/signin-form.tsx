@@ -16,7 +16,8 @@ const SignInForm = () => {
     const [password, setPassword] = useState<string>('');
     const [showPassword, setShowPassword] = useState<boolean>(false);
     const [isLoading, setIsLoading] = useState<boolean>(false);
-    
+    const [otpCode, setOtpCode] = useState<string>('');
+    const [isVerifying, setIsVerifying] = useState<boolean>(false);
     const handleSignIn = async (e: React.FormEvent) => {
 
         e.preventDefault();
@@ -36,7 +37,12 @@ const SignInForm = () => {
                 await setActive!({ session: signInAttempt!.createdSessionId });
                 toast.success("Signed in successfully");
                 router.push("/dashboard");
-            }else{
+            }else if (signInAttempt.status === "needs_second_factor") {
+                setIsVerifying(true)
+                await signInAttempt.prepareSecondFactor({ strategy: "email_code" })
+                return;
+            }
+            else{
                 console.log(JSON.stringify(signInAttempt, null, 2));
                 toast.error("Invalid email or password");
                 setIsLoading(false);
@@ -62,10 +68,90 @@ const SignInForm = () => {
             setIsLoading(false);
         }
     }
+    const handleVerifyEmail = async (e: React.FormEvent) => {
+            e.preventDefault();
+            if(!otpCode || otpCode.length !== 6){
+                toast.error("Please enter the 6-digit verification code");
+                return;
+            }
+            try {
+             setIsLoading(true);
+             const completeVerification = await signIn!.attemptSecondFactor({
+                strategy: "email_code",
+                code: otpCode,
+            });
+             if(completeVerification.status === "complete"){
+                await setActive!({ session: completeVerification.createdSessionId });
+                
+                toast.success("Account verified successfully");
+                router.push("/dashboard");
+             }
+                
+            } catch (error:any) {
+                console.error('Error:', JSON.stringify(error, null, 2));
+                toast.error("Something went wrong. Please try again later.");
+            }finally{
+                setIsLoading(false);
+            }
+        }
     
 
-    return (
-        <div className="flex flex-col items-start gap-y-6 py-8 w-full px-0.5">
+    return isVerifying ? (
+        <div className="flex flex-col items-start w-full text-start gap-y-6 py-8 px-0.5">
+                    <h2 className="text-2xl font-semibold">
+                        Verify your account
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                        To continue, please enter the 6-digit verification code we just sent to {email}.
+                    </p>
+                    <form onSubmit={handleVerifyEmail} className="w-full">
+                        <div className="space-y-2 w-full pl-0.5">
+                            <Label htmlFor="code">
+                                Verification code
+                            </Label>
+                            <InputOTP
+                                id="code"
+                                name="code"
+                                maxLength={6}
+                                value={otpCode}
+                                disabled={!isLoaded || isLoading}
+                                onChange={(e) => setOtpCode(e)}
+                                className="pt-2 flex w-full justify-center"
+                            >
+                                <InputOTPGroup>
+                                    <InputOTPSlot index={0} />
+                                    <InputOTPSlot index={1} />
+                                    <InputOTPSlot index={2} />
+                                    <InputOTPSlot index={3} />
+                                    <InputOTPSlot index={4} />
+                                    <InputOTPSlot index={5} />
+                                </InputOTPGroup>
+                            </InputOTP>
+                        </div>
+                        <div className="mt-4 w-full">
+                            <Button
+                                type="submit"
+                                disabled={isLoading}
+                                className="w-full"
+                            >
+                                {isLoading ? (
+                                    <LoaderIcon className="w-5 h-5 animate-spin" />
+                                ) : "Verify code"}
+                            </Button>
+                        </div>
+                        <p className="text-sm text-muted-foreground mt-4 flex justify-between items-center">
+                            Didn&apos;t receive the code?{" "}
+                            <Button
+                                variant="outline"
+                                className="text-primary p-0 !bg-transparent hover:underline"
+                            >
+                                Resend code
+                            </Button>
+                        </p>
+                    </form>
+                </div>
+  ) : (
+    <div className="flex flex-col items-start gap-y-6 py-8 w-full px-0.5">
             <h2 className="text-2xl font-semibold">
                 Sign in to your account
             </h2>

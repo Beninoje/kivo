@@ -4,9 +4,9 @@ import { NextResponse } from "next/server";
 export default clerkMiddleware(async(auth, req) => {
     const url = req.nextUrl.pathname;
 
-    const { userId } = auth();
+    const authState = await auth();
+    const userId = authState.userId;
 
-    
     if (!userId && url.startsWith("/dashboard")) {
         return NextResponse.redirect(new URL("/auth/sign-in", req.url));
     }
