@@ -47,7 +47,6 @@ type Props = {
 
 
 export function NavUser({user}: Props) {
-  console.log("NavUser user:", user);
   const { isMobile } = useSidebar()
   const router = useRouter();
   const { signOut } = useAuth();
