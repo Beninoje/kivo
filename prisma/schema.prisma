@@ -16,8 +16,7 @@ model User {
 
   createdAt DateTime @default(now())
   fitnessProfile FitnessProfile?
-  workoutPlans   WorkoutPlan[]
-  dietPlans      DietPlan[]
+  plans      Plan[]
 }
 
 model FitnessProfile{
@@ -74,18 +73,13 @@ enum DietaryRestriction {
   SOY_FREE
   SHELLFISH_FREE
 }
-model WorkoutPlan{
+model Plan {
   id            Int      @id @default(autoincrement())
   userId        Int
-  planJson      Json
-  createdAt     DateTime @default(now())
-
-  user User @relation(fields: [userId], references: [id])
-}
-model DietPlan{
-  id            Int      @id @default(autoincrement())
-  userId        Int
-  planJson      Json
+  name          String   @default("Untitled Plan")
+  
+  workoutPlan   Json
+  dietPlan      Json
   createdAt     DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id])

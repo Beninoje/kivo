@@ -75,9 +75,7 @@ export function NavMain({
                   {item.items?.map((subItem) => (
                     <a key={subItem.title} href="/">
                       <SidebarMenuSubButton>
-                        
                           <span>{subItem.title}</span>
-                        
                       </SidebarMenuSubButton>
                     </a>
                   ))}
