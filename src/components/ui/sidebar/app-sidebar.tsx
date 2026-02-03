@@ -37,41 +37,21 @@ import { useUser } from "@clerk/nextjs"
 const data = {
   navMain: [
     {
-      title: "My Workout Plans",
+      title: "My Plans",
       url: "#",
       icon: Dumbbell,
       isActive: true,
       items: [
         {
-          title: "Push",
+          title: "Fat Loss Plan",
           url: "#",
         },
         {
-          title: "Pull",
+          title: "Pull Plan",
           url: "#",
         },
         {
-          title: "Legs",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "My Diet Plans",
-      url: "#",
-      icon: Apple,
-      isActive: true,
-      items: [
-        {
-          title: "Breakfast",
-          url: "#",
-        },
-        {
-          title: "Lunch",
-          url: "#",
-        },
-        {
-          title: "Dinner",
+          title: "Legs Plan",
           url: "#",
         },
       ],

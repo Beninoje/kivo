@@ -1,6 +1,7 @@
 "use client"
 
-import { Bot, ChartLine, ChevronRight, Dumbbell, Home, LayoutDashboard, type LucideIcon } from "lucide-react"
+import { Bot, ChartLine, ChevronDown, ChevronUp, ChevronRight, Dumbbell, Home, LayoutDashboard, type LucideIcon } from "lucide-react"
+import { useState } from "react"
 
 import {
   Collapsible,
@@ -32,6 +33,10 @@ export function NavMain({
     }[]
   }[]
 }) {
+  const [openItems, setOpenItems] = useState<Record<string, boolean>>(
+    items.reduce((acc, item) => ({...acc, [item.title]: item.isActive || false}), {})
+  )
+
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Main</SidebarGroupLabel>
@@ -50,28 +55,31 @@ export function NavMain({
           {items.map((item) => (
           <Collapsible
             key={item.title}
-            asChild
-            defaultOpen={item.isActive}
-            className="group/collapsible"
+            open={openItems[item.title]}
+            onOpenChange={(open) => setOpenItems(prev => ({...prev, [item.title]: open}))}
           >
-            <SidebarMenuItem>
-              <CollapsibleTrigger asChild>
-                <SidebarMenuButton tooltip={item.title}>
+            <SidebarMenuItem className="w-full ">
+              <CollapsibleTrigger className="group w-full flex justify-between">
+                <SidebarMenuButton tooltip={item.title} className="">
                   {item.icon && <item.icon />}
                   <span>{item.title}</span>
-                  <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                  {openItems[item.title] ? (
+                    <ChevronUp className="ml-auto" />
+                  ) : (
+                    <ChevronDown className="ml-auto" />
+                  )}
                 </SidebarMenuButton>
               </CollapsibleTrigger>
               <CollapsibleContent>
                 <SidebarMenuSub>
                   {item.items?.map((subItem) => (
-                    <SidebarMenuSubItem key={subItem.title}>
-                      <SidebarMenuSubButton asChild>
-                        <a href={subItem.url}>
+                    <a key={subItem.title} href="/">
+                      <SidebarMenuSubButton>
+                        
                           <span>{subItem.title}</span>
-                        </a>
+                        
                       </SidebarMenuSubButton>
-                    </SidebarMenuSubItem>
+                    </a>
                   ))}
                 </SidebarMenuSub>
               </CollapsibleContent>
