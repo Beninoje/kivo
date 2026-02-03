@@ -23,4 +23,17 @@ export const userRouter = router({
         },
       });
     }),
+    fetchPlan: procedure
+    .input(
+      z.object({
+        planId: z.number(),
+      })
+    )
+    .query(async ({ ctx, input }) => {
+      return ctx.prisma.plan.findUnique({
+        where: {
+          id: input.planId,
+        },
+      });
+    }),
 });
