@@ -80,7 +80,7 @@ type Props = {
   firstName: string | null;
   lastName: string | null;
   email: string | null;
-  imageUrl: string | null;
+  plans: { id: number; name: string }[];
 } | null;
 
 export function AppSidebar({ user, ...props }: React.ComponentProps<typeof Sidebar> & { user: Props }) {
@@ -89,7 +89,7 @@ export function AppSidebar({ user, ...props }: React.ComponentProps<typeof Sideb
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader className="pl-4 pt-6 pb-2"/>
       <SidebarContent>
-        <NavMain items={data.navMain} />
+        <NavMain plans={user?.plans || []} />
         {/* <NavProjects projects={data.projects} /> */}
       </SidebarContent>
       <SidebarFooter>

@@ -86,7 +86,12 @@ const SignupForm = () => {
          if(completeSignUp.status === "complete"){
             await setActive!({ session: completeSignUp.createdSessionId });
             
-            // Make valid attribute TRUE on user
+            // await createUser({
+            //     firstName,
+            //     lastName,
+            //     email,
+            //     clerkId: completeSignUp.createdUserId || '',
+            // });
             toast.success("Account verified successfully");
             router.push("/dashboard");
          }

@@ -18,24 +18,17 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
 } from "@/components/ui/sidebar"
-
+import { Plan } from "@/generated/prisma/client"
+type NavMainProps = {
+  plans: Plan[]
+}
 export function NavMain({
-  items,
-}: {
-  items: {
-    title: string
-    url: string
-    icon?: LucideIcon
-    isActive?: boolean
-    items?: {
-      title: string
-      url: string
-    }[]
-  }[]
-}) {
+  plans,
+}: NavMainProps) {
   const [openItems, setOpenItems] = useState<Record<string, boolean>>(
-    items.reduce((acc, item) => ({...acc, [item.title]: item.isActive || false}), {})
+    plans.reduce((acc, item) => ({...acc, [item.name]: item.isActive || false}), {})
   )
+  console.log("Plans: "+plans)
 
   return (
     <SidebarGroup>
@@ -52,18 +45,18 @@ export function NavMain({
       </SidebarMenu>
         <SidebarGroupLabel>Plans</SidebarGroupLabel>
         <SidebarMenu>
-          {items.map((item) => (
+          {plans.map((plan) => (
           <Collapsible
-            key={item.title}
-            open={openItems[item.title]}
-            onOpenChange={(open) => setOpenItems(prev => ({...prev, [item.title]: open}))}
+            key={plan.id}
+            open={openItems[plan.name]}
+            onOpenChange={(open) => setOpenItems(prev => ({...prev, [plan.name]: open}))}
           >
             <SidebarMenuItem className="w-full ">
               <CollapsibleTrigger className="group w-full flex justify-between">
-                <SidebarMenuButton tooltip={item.title} className="">
-                  {item.icon && <item.icon />}
-                  <span>{item.title}</span>
-                  {openItems[item.title] ? (
+                <SidebarMenuButton tooltip={plan.name} className="">
+                  <Dumbbell/>
+                  Workout Plans
+                  {openItems[plan.name] ? (
                     <ChevronUp className="ml-auto" />
                   ) : (
                     <ChevronDown className="ml-auto" />
@@ -72,13 +65,11 @@ export function NavMain({
               </CollapsibleTrigger>
               <CollapsibleContent>
                 <SidebarMenuSub>
-                  {item.items?.map((subItem) => (
-                    <a key={subItem.title} href="/">
+                    <a key={plan.name} href={`/dashboard/plans/${plan.id}`}>
                       <SidebarMenuSubButton>
-                          <span>{subItem.title}</span>
+                          <span>{plan.name}</span>
                       </SidebarMenuSubButton>
                     </a>
-                  ))}
                 </SidebarMenuSub>
               </CollapsibleContent>
             </SidebarMenuItem>

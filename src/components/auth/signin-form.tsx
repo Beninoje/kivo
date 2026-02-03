@@ -83,8 +83,8 @@ const SignInForm = () => {
              if(completeVerification.status === "complete"){
                 await setActive!({ session: completeVerification.createdSessionId });
                 
-                toast.success("Account verified successfully");
                 router.push("/dashboard");
+                toast.success("Account verified successfully");
              }
                 
             } catch (error:any) {

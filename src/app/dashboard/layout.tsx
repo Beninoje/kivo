@@ -1,3 +1,4 @@
+import { getCurrentUser } from '@/actions/me'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { AppSidebar } from '@/components/ui/sidebar/app-sidebar'
 import { useUser } from '@clerk/nextjs'
@@ -7,18 +8,17 @@ import React from 'react'
 type Props = {}
 
 const DashboardLayout = async ({children}: {children: React.ReactNode}) => {
-  const user = await currentUser();
-
-  const plainUser = user
+  // const user = await currentUser();
+const userDB = await getCurrentUser();
+  const plainUser = userDB
     ? {
-        id: user.id,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        email: user.emailAddresses?.[0]?.emailAddress,
-        imageUrl: user.imageUrl,
+        id: userDB?.id,
+        firstName: userDB?.firstName,
+        lastName: userDB?.lastName,
+        email: userDB?.email,
+        plans: userDB?.plans?.map(plan => ({ id: plan.id, name: plan.name })) || [],
       }
     : null;
-
   return (
     <SidebarProvider>
       <AppSidebar user={plainUser}/>

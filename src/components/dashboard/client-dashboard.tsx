@@ -23,7 +23,7 @@ type Props = {
     firstName: string | null;
     lastName: string | null;
     email: string | null;
-    imageUrl: string | null;
+    plans: { id: number; name: string }[];
   } | null;
 };
 
@@ -54,9 +54,11 @@ const ClientDashboard = ({user}:Props) => {
                 </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-32">
-                    <DropdownMenuItem>Pull Workout</DropdownMenuItem>
-                    <DropdownMenuItem>Abs Workout</DropdownMenuItem>
-                    <DropdownMenuItem>Leg Workout</DropdownMenuItem>
+                    {user?.plans.map((plan) => (
+                      <DropdownMenuItem key={plan.id}>
+                        {plan.name}
+                      </DropdownMenuItem>
+                    ))}
                   </DropdownMenuContent>
             </DropdownMenu>
           </div>

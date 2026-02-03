@@ -21,7 +21,7 @@ model User {
 
 model FitnessProfile{
   id            Int      @id @default(autoincrement())
-  userId        Int      @unique
+  userId        String      @unique
   age           Int
   heightCm      Float
   weightKg      Float
@@ -36,7 +36,7 @@ model FitnessProfile{
   
   createdAt DateTime @default(now())
 
-  user User @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [clerkId])
 }
 enum Sex {
   MALE
@@ -75,14 +75,14 @@ enum DietaryRestriction {
 }
 model Plan {
   id            Int      @id @default(autoincrement())
-  userId        Int
+  userId        String
   name          String   @default("Untitled Plan")
   
   workoutPlan   Json
   dietPlan      Json
   createdAt     DateTime @default(now())
 
-  user User @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [clerkId])
 }
 
 
