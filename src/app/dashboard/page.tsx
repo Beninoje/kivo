@@ -19,7 +19,7 @@ const HomeDashboard = async () => {
         firstName: userDB?.firstName,
         lastName: userDB?.lastName,
         email: userDB?.email,
-        plans: userDB?.plans?.map(plan => ({ id: plan.id, name: plan.name })) || [],
+        plans: userDB?.plans || [],
       }
     : null;
 

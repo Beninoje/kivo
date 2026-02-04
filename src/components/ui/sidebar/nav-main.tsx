@@ -1,7 +1,16 @@
 "use client"
 
-import { Bot, ChartLine, ChevronDown, ChevronUp, ChevronRight, Dumbbell, Home, LayoutDashboard, type LucideIcon } from "lucide-react"
-import { useState } from "react"
+import {
+  Bot,
+  ChartLine,
+  ChevronDown,
+  Dumbbell,
+  Home,
+  MoreHorizontal,
+  Pen,
+  Trash2,
+} from "lucide-react"
+import { use, useEffect, useState } from "react"
 
 import {
   Collapsible,
@@ -12,92 +21,245 @@ import {
   SidebarGroup,
   SidebarGroupLabel,
   SidebarMenu,
+  SidebarMenuAction,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
+  useSidebar,
 } from "@/components/ui/sidebar"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { cn } from "@/lib/utils"
 import { Plan } from "@/generated/prisma/client"
+import { usePlanActions } from "@/hooks/use-plan-hook"
+import { se } from "date-fns/locale"
+
 type NavMainProps = {
   plans: Plan[]
 }
-export function NavMain({
-  plans,
-}: NavMainProps) {
-  const [openItems, setOpenItems] = useState<Record<string, boolean>>(
-    plans.reduce((acc, item) => ({...acc, [item.name]: item.isActive || false}), {})
-  )
-  console.log("Plans: "+plans)
+
+export function NavMain({ plans }: NavMainProps) {
+  const { isMobile } = useSidebar()
+
+  const {
+    submitEdit, 
+    confirmDelete, 
+    selectedPlan, 
+    setDeleteOpen, 
+    setEditOpen, 
+    setSelectedPlan,
+    deleteOpen, 
+    openDelete, 
+    openEdit, 
+    editOpen, 
+    isLoading
+  } = usePlanActions();
+
+  useEffect(() => {
+  if (!selectedPlan && plans.length > 0) {
+    setSelectedPlan(plans[0])
+  }
+}, [plans, selectedPlan, setSelectedPlan])
+
 
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Main</SidebarGroupLabel>
+
       <SidebarMenu>
         <SidebarMenuItem>
-          <a href="/dashboard" >
-            <SidebarMenuButton className="cursor-pointer">
-              <Home/>
-              <span className="">Home</span>
+          <a href="/dashboard">
+            <SidebarMenuButton>
+              <Home />
+              <span>Home</span>
             </SidebarMenuButton>
           </a>
         </SidebarMenuItem>
       </SidebarMenu>
-        <SidebarGroupLabel>Plans</SidebarGroupLabel>
-        <SidebarMenu>
-          {plans.map((plan) => (
-          <Collapsible
-            key={plan.id}
-            open={openItems[plan.name]}
-            onOpenChange={(open) => setOpenItems(prev => ({...prev, [plan.name]: open}))}
-          >
-            <SidebarMenuItem className="w-full ">
-              <CollapsibleTrigger className="group w-full flex justify-between">
-                <SidebarMenuButton tooltip={plan.name} className="">
-                  <Dumbbell/>
-                  Workout Plans
-                  {openItems[plan.name] ? (
-                    <ChevronUp className="ml-auto" />
-                  ) : (
-                    <ChevronDown className="ml-auto" />
-                  )}
-                </SidebarMenuButton>
-              </CollapsibleTrigger>
-              <CollapsibleContent>
-                <SidebarMenuSub>
-                    <a key={plan.name} href={`/dashboard/plans/${plan.id}`}>
-                      <SidebarMenuSubButton>
-                          <span>{plan.name}</span>
-                      </SidebarMenuSubButton>
-                    </a>
-                </SidebarMenuSub>
-              </CollapsibleContent>
-            </SidebarMenuItem>
-          </Collapsible>
-        ))}
-          </SidebarMenu>
-        <SidebarGroupLabel>Create</SidebarGroupLabel>
-        <SidebarMenu>
+
+      <SidebarGroupLabel>Plans</SidebarGroupLabel>
+
+      <SidebarMenu>
+        <Collapsible defaultOpen className="group/collapsible">
           <SidebarMenuItem>
-            <a href="/dashboard/generate" >
-              <SidebarMenuButton className="cursor-pointer">
-                <Bot/>
-                <span className="">Generate Plan</span>
+            <CollapsibleTrigger className="w-full" >
+              <SidebarMenuButton className="px-2!">
+                <Dumbbell />
+                <span className="flex-1 text-left">
+                  Workout Plans
+                </span>
+                <ChevronDown className="ml-auto"/>
               </SidebarMenuButton>
-            </a>
+            </CollapsibleTrigger>
+
+            <CollapsibleContent className="mt-1">
+              <SidebarMenuSub>
+                {plans.map((plan) => (
+                  <SidebarMenuSubItem key={plan.id}>
+                    <SidebarMenuSubButton
+                      asChild
+                    >
+                      <a
+                        href={`/dashboard/plans/${plan.id}`}
+                        onClick={() => setSelectedPlan(plan)}
+                        className="flex items-center justify-between w-full"
+                      >
+                        <span className="w-3/4 truncate">{plan.name}</span>
+
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <SidebarMenuAction>
+                              <MoreHorizontal className="mb-1" />
+                            </SidebarMenuAction>
+                          </DropdownMenuTrigger>
+
+                          <DropdownMenuContent
+                            side={isMobile ? "bottom" : "right"}
+                            align={isMobile ? "end" : "start"}
+                            className="w-48"
+                          >
+                            <DropdownMenuItem
+                              onClick={() => {
+                                setSelectedPlan(plan)
+                                setEditOpen(true)
+                              }}
+                            >
+                              <Pen className="mr-2" />
+                              Edit Plan
+                            </DropdownMenuItem>
+
+                            <DropdownMenuSeparator />                                                                 
+
+                            <DropdownMenuItem
+                              onClick={() => {
+                                setSelectedPlan(plan)
+                                setDeleteOpen(true)
+                              }}
+                              className="text-red-400! hover:bg-red-950! cursor-pointer"
+                            >
+                              <Trash2 className="mr-2 text-red-400" />
+                              Delete Plan
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>                                                                        
+                        </DropdownMenu>
+                      </a>
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                ))}
+              </SidebarMenuSub>
+            </CollapsibleContent>
           </SidebarMenuItem>
-          </SidebarMenu>
-          <SidebarGroupLabel>Track</SidebarGroupLabel>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <a href="/dashboard/progress" >
-                  <SidebarMenuButton className="cursor-pointer">
-                    <ChartLine />
-                    <span className="">Progress</span>
-                  </SidebarMenuButton>
-                </a>
-              </SidebarMenuItem>
-            </SidebarMenu>
+        </Collapsible>
+
+      </SidebarMenu>
+
+      <SidebarGroupLabel>Create</SidebarGroupLabel>
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <a href="/dashboard/generate">
+            <SidebarMenuButton>
+              <Bot />
+              <span>Generate Plan</span>
+            </SidebarMenuButton>
+          </a>
+        </SidebarMenuItem>
+      </SidebarMenu>
+
+      <SidebarGroupLabel>Track</SidebarGroupLabel>
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <a href="/dashboard/progress">
+            <SidebarMenuButton>
+              <ChartLine />
+              <span>Progress</span>
+            </SidebarMenuButton>
+          </a>
+        </SidebarMenuItem>
+      </SidebarMenu>
+
+      {/* EDIT DIALOG */}
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Plan</DialogTitle>
+            <DialogDescription>
+              Update{" "}
+              <span className="font-medium">{selectedPlan?.name}</span>
+            </DialogDescription>
+          </DialogHeader>
+
+          <Input
+            value={selectedPlan?.name ?? ""}
+            onChange={(e) =>
+              setSelectedPlan((p) =>
+                p ? { ...p, name: e.target.value } : p
+              )
+            }
+            required
+          />
+
+          <DialogFooter>
+            <Button variant="outline" className="rounded-lg" onClick={() => setEditOpen(false)}>
+              Cancel
+            </Button>
+            <Button 
+              onClick={() => submitEdit(selectedPlan?.name ?? "")} 
+              variant="primary" 
+              className="rounded-lg"
+              disabled={isLoading}
+            >
+              {isLoading ? "Saving..." : "Save"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* DELETE DIALOG */}
+      <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="text-red-500">
+              Delete Plan
+            </DialogTitle>
+            <DialogDescription>
+              Delete{" "}
+              <span className="font-medium">{selectedPlan?.name}</span>?  
+              This cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteOpen(false)} className="rounded-lg">
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={confirmDelete}
+              disabled={isLoading}
+              className="rounded-lg"
+            >
+              {isLoading ? "Deleting..." : "Delete"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </SidebarGroup>
   )
 }

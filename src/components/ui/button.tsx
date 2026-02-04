@@ -13,6 +13,7 @@ const buttonVariants = cva(
         variants: {
             variant: {
                 default: "bg-linear-to-r from-primary via-blue-400 to-primary bg-size-[200%_100%] bg-left hover:bg-right text-foreground shadow-lg hover:shadow-primary/25 border-0 active:scale-[0.98] transition-all duration-300",
+                primary: " bg-blue-500 hover:bg-blue-600 transition-all duration-200",
                 destructive: "bg-destructive/50 text-white hover:bg-destructive/80 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
                 outline: "border border-foreground/20 bg-background/20 backdrop-blur-lg hover:bg-foreground/10 hover:border-foreground/40 text-foreground transition-all duration-300 active:scale-[0.98]",
                 secondary: "bg-neutral-800 hover:bg-foreground text-foreground hover:text-background",

@@ -1,5 +1,5 @@
 "use client"
-import React from 'react'
+import React, { useState } from 'react'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/ui/sidebar/app-sidebar';
 import { Separator } from '@/components/ui/separator';
@@ -14,7 +14,9 @@ import { Button } from "@/components/ui/button"
 import { ChartPieChart } from '@/components/dashboard/calorie-pie-chart';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { IconDotsVertical } from '@tabler/icons-react';
-import { User } from '@/generated/prisma/browser';
+import { Plan, User } from '@/generated/prisma/browser';
+import { getTodayName, isSameDay } from '@/utils/date';
+import { Dumbbell } from 'lucide-react';
 
 
 type Props = {
@@ -23,12 +25,20 @@ type Props = {
     firstName: string | null;
     lastName: string | null;
     email: string | null;
-    plans: { id: number; name: string }[];
+    plans: Plan[];
   } | null;
 };
 
-
 const ClientDashboard = ({user}:Props) => {
+  const [selectedPlan, setSelectedPlan] = useState<Plan | null>(user?.plans?.[0] ?? null)
+
+  const todayName = getTodayName()
+
+  const todaysWorkout = selectedPlan?.workoutPlan?.find(
+    (workout:any) => workout.day === todayName
+  )
+
+  
   return (
         <div className="mx-auto max-w-7xl px-6 pb-10 pt-24 space-y-10">
 
@@ -38,24 +48,20 @@ const ClientDashboard = ({user}:Props) => {
             <h1 className="text-3xl font-semibold">
               Good morning, {user!.firstName} 👋
             </h1>
-            <p className="text-muted-foreground text-sm">
+            <p className="text-muted-foreground text-sm pt-2">
               Here’s your fitness overview for today
             </p>
           </div>
           <div className="">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  className="rounded-md"
-                >
-                  
-                  <span>Push Workout</span>
-                </Button>
+               <Button variant="outline" className="rounded-md">
+                <span>{selectedPlan?.name ?? "Select plan"}</span>
+              </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-32">
                     {user?.plans.map((plan) => (
-                      <DropdownMenuItem key={plan.id}>
+                      <DropdownMenuItem key={plan.id} onClick={()=> setSelectedPlan(plan)}>
                         {plan.name}
                       </DropdownMenuItem>
                     ))}
@@ -65,29 +71,32 @@ const ClientDashboard = ({user}:Props) => {
         </header>
 
         <section>
-          <Card className="bg-gradient-to-br from-indigo-600 to-purple-700 border-none">
+          <Card className="relative overflow-hidden
+  bg-linear-to-br from-zinc-900 via-zinc-800 to-zinc-900
+  border border-zinc-700/50
+  shadow-lg shadow-black/30">
+    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(99,102,241,0.15),transparent_60%)]" />
             <CardHeader>
-              <CardTitle className="text-white text-lg">
-                🏋️ Today’s Workout
+              <CardTitle className="text-white text-lg flex items-center gap-2">
+                <Dumbbell/>
+                Today’s Workout
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <p className="font-medium">Upper Body Strength</p>
-                <p className="text-sm opacity-80">
-                  45 min • Beginner • Fat Loss
-                </p>
+                <p className="font-medium">{selectedPlan?.name}</p>
               </div>
 
               <ul className="text-sm space-y-1 opacity-90">
-                <li>• Push-ups — 3×12</li>
-                <li>• Dumbbell Rows — 3×10</li>
-                <li>• Shoulder Press — 3×8</li>
-                <li>• Plank — 3×45s</li>
+                {todaysWorkout.exercises.map((exercise:any) => (
+                  <li key={exercise.id}>• {exercise.exercise} — {exercise.sets}×{exercise.reps || exercise.duration}</li>
+                ))}
               </ul>
 
-              <Button className="w-fit bg-white text-black hover:bg-neutral-200">
-                Start Workout
+              <Button className="w-fit rounded-lg py-1! px-3" variant="primary"   >
+                <a href={`/dashboard/plan/${selectedPlan?.id}`}>
+                  View Workout
+                </a>
               </Button>
             </CardContent>
           </Card>
