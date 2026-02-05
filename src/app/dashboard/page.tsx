@@ -13,7 +13,7 @@ const HomeDashboard = async () => {
   const userDB = await getCurrentUser();
   
   console.log("USER DB:", userDB);
-  const plainUser = user
+  const plainUser = userDB
     ? {
         id: userDB?.id,
         firstName: userDB?.firstName,

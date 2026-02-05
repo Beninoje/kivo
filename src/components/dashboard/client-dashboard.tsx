@@ -15,7 +15,7 @@ import { ChartPieChart } from '@/components/dashboard/calorie-pie-chart';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { IconDotsVertical } from '@tabler/icons-react';
 import { Plan, User } from '@/generated/prisma/browser';
-import { getTodayName, isSameDay } from '@/utils/date';
+import { getGreetingBasedOnTime, getTodayName, isSameDay } from '@/utils/date';
 import { Dumbbell } from 'lucide-react';
 
 
@@ -38,7 +38,6 @@ const ClientDashboard = ({user}:Props) => {
     (workout:any) => workout.day === todayName
   )
 
-  
   return (
         <div className="mx-auto max-w-7xl px-6 pb-10 pt-24 space-y-10">
 
@@ -46,7 +45,7 @@ const ClientDashboard = ({user}:Props) => {
         <header className="space-y-1 w-full flex justify-between items-center">
           <div className="">
             <h1 className="text-3xl font-semibold">
-              Good morning, {user!.firstName} 👋
+              {getGreetingBasedOnTime()}, {user!.firstName} 👋
             </h1>
             <p className="text-muted-foreground text-sm pt-2">
               Here’s your fitness overview for today
@@ -59,7 +58,7 @@ const ClientDashboard = ({user}:Props) => {
                 <span>{selectedPlan?.name ?? "Select plan"}</span>
               </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-32">
+                  <DropdownMenuContent align="end" className="w-64">
                     {user?.plans.map((plan) => (
                       <DropdownMenuItem key={plan.id} onClick={()=> setSelectedPlan(plan)}>
                         {plan.name}

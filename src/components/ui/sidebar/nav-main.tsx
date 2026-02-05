@@ -4,8 +4,10 @@ import {
   Bot,
   ChartLine,
   ChevronDown,
+  ClipboardList,
   Dumbbell,
   Home,
+  Mic,
   MoreHorizontal,
   Pen,
   Trash2,
@@ -50,6 +52,8 @@ import { cn } from "@/lib/utils"
 import { Plan } from "@/generated/prisma/client"
 import { usePlanActions } from "@/hooks/use-plan-hook"
 import { se } from "date-fns/locale"
+import { getNavItemClasses } from "@/utils"
+import { usePathname } from "next/navigation"
 
 type NavMainProps = {
   plans: Plan[]
@@ -77,8 +81,18 @@ export function NavMain({ plans }: NavMainProps) {
     setSelectedPlan(plans[0])
   }
 }, [plans, selectedPlan, setSelectedPlan])
+  const pathname = usePathname();
+  console.log("Current pathname:", pathname);
+  const homeClasses = getNavItemClasses("/dashboard",pathname);
+  const voiceClasses = getNavItemClasses(
+  "/dashboard/generate/voice",
+  pathname
+)
 
-
+const formClasses = getNavItemClasses(
+  "/dashboard/generate/form",
+  pathname
+)
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Main</SidebarGroupLabel>
@@ -86,9 +100,9 @@ export function NavMain({ plans }: NavMainProps) {
       <SidebarMenu>
         <SidebarMenuItem>
           <a href="/dashboard">
-            <SidebarMenuButton>
-              <Home />
-              <span>Home</span>
+            <SidebarMenuButton className={`${homeClasses.button} cursor-pointer`}>
+              <Home className={homeClasses.icon}/>
+              <span className={homeClasses.text}>Home</span>
             </SidebarMenuButton>
           </a>
         </SidebarMenuItem>
@@ -111,22 +125,26 @@ export function NavMain({ plans }: NavMainProps) {
 
             <CollapsibleContent className="mt-1">
               <SidebarMenuSub>
-                {plans.map((plan) => (
+                {plans.map((plan) => {
+                  const plansClasses = getNavItemClasses(`/dashboard/plans/${plan.id}`, pathname);
+                  return (
+
                   <SidebarMenuSubItem key={plan.id}>
                     <SidebarMenuSubButton
                       asChild
+                      className={plansClasses.button}
                     >
                       <a
                         href={`/dashboard/plans/${plan.id}`}
                         onClick={() => setSelectedPlan(plan)}
                         className="flex items-center justify-between w-full"
                       >
-                        <span className="w-3/4 truncate">{plan.name}</span>
+                        <span className={`w-3/4 truncate ${plansClasses.text}`}>{plan.name}</span>
 
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <SidebarMenuAction>
-                              <MoreHorizontal className="mb-1" />
+                            <SidebarMenuAction className="bg-transparent!  -mt-1 cursor-pointer">
+                              <MoreHorizontal />
                             </SidebarMenuAction>
                           </DropdownMenuTrigger>
 
@@ -140,10 +158,14 @@ export function NavMain({ plans }: NavMainProps) {
                                 setSelectedPlan(plan)
                                 setEditOpen(true)
                               }}
+                              className="group cursor-pointer hover:bg-blue-950! hover:border-blue-800!"
                             >
-                              <Pen className="mr-2" />
-                              Edit Plan
+                              <Pen className="mr-2 transition-colors group-hover:text-blue-400" />
+                              <span className="transition-colors group-hover:text-blue-50">
+                                Edit Plan
+                              </span>
                             </DropdownMenuItem>
+
 
                             <DropdownMenuSeparator />                                                                 
 
@@ -162,7 +184,8 @@ export function NavMain({ plans }: NavMainProps) {
                       </a>
                     </SidebarMenuSubButton>
                   </SidebarMenuSubItem>
-                ))}
+                  )
+                })}
               </SidebarMenuSub>
             </CollapsibleContent>
           </SidebarMenuItem>
@@ -172,11 +195,19 @@ export function NavMain({ plans }: NavMainProps) {
 
       <SidebarGroupLabel>Create</SidebarGroupLabel>
       <SidebarMenu>
-        <SidebarMenuItem>
-          <a href="/dashboard/generate">
-            <SidebarMenuButton>
-              <Bot />
-              <span>Generate Plan</span>
+        <SidebarMenuItem >
+          <a href="/dashboard/generate/voice">
+            <SidebarMenuButton className={`${voiceClasses.button} cursor-pointer`}>
+              <Mic className={voiceClasses.icon}/>
+              <span className={voiceClasses.text}>Quick Voice Plan</span>
+            </SidebarMenuButton>
+          </a>
+        </SidebarMenuItem>
+         <SidebarMenuItem >
+          <a href="/dashboard/generate/form">
+            <SidebarMenuButton className={`${formClasses.button} cursor-pointer`}>
+              <ClipboardList className={formClasses.icon}/>
+              <span className={formClasses.text}>Custom Form Plan</span>
             </SidebarMenuButton>
           </a>
         </SidebarMenuItem>
