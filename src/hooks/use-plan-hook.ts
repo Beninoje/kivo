@@ -4,6 +4,7 @@ import { useState } from "react"
 import type { Plan } from "@/generated/prisma/client"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
+import { mutate } from "swr"
 
 export function usePlanActions() {
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null)
@@ -42,6 +43,11 @@ export function usePlanActions() {
           name: updatedName,
         }),
       })
+      mutate("/api/plans/get-all", (oldPlans: any) => {
+      return oldPlans.map((p: any) =>
+        p.id === selectedPlan.id ? { ...p, name: updatedName } : p
+      );
+    }, false);
       toast.success("Plan updated successfully")
       router.refresh();
       setEditOpen(false)
@@ -67,8 +73,18 @@ export function usePlanActions() {
           planId: selectedPlan.id,
         }),
       })
+
       toast.success("Plan deleted successfully")
-      router.refresh(); 
+
+        mutate("/api/plans/get-all", (oldPlans: any) =>
+        oldPlans.filter((p: any) => p.id !== selectedPlan.id),
+        false 
+      );
+
+      mutate("/api/plans/get-all");
+
+      router.replace("/dashboard");
+      
       setDeleteOpen(false)
     } catch (err) {
       toast.error("Failed to delete plan")

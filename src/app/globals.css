@@ -172,6 +172,17 @@ h6 {
   @apply text-base md:text-lg text-muted-foreground text-balance text-center max-w-lg mx-auto;
 }
 
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
 @keyframes rotate-border {
   0% {
     transform: rotate(0deg);

@@ -1,4 +1,5 @@
 import GenerateClientPage from '@/components/generate-dashboard/generate-client'
+import GenerateFormPlanClient from '@/components/generate-dashboard/generate-plan-form-page';
 import { currentUser } from '@clerk/nextjs/server';
 import React from 'react'
 
@@ -17,7 +18,7 @@ const FormPlanPage = async (props: Props) => {
         }
       : null;
   return (
-    <GenerateClientPage user={plainUser} />
+    <GenerateFormPlanClient user={plainUser} />
   )
 }
 

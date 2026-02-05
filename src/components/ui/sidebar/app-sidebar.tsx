@@ -32,6 +32,7 @@ import {
 import { User } from "@clerk/nextjs/server"
 import Image from "next/image"
 import { useUser } from "@clerk/nextjs"
+import useSWR from "swr"
 
 // This is sample data.
 const data = {
@@ -82,14 +83,16 @@ type Props = {
   email: string | null;
   plans: { id: number; name: string }[];
 } | null;
-
+const fetcher = (url: string) => fetch(url).then(res => res.json());
 export function AppSidebar({ user, ...props }: React.ComponentProps<typeof Sidebar> & { user: Props }) {
-   
+   const { data: plans, error, mutate } = useSWR("/api/plans/get-all", fetcher, {
+    fallbackData: user?.plans, // use server props first
+  });
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader className="pl-4 pt-6 pb-2"/>
       <SidebarContent>
-        <NavMain plans={user?.plans || []} />
+        <NavMain plans={plans || []} />
         {/* <NavProjects projects={data.projects} /> */}
       </SidebarContent>
       <SidebarFooter>

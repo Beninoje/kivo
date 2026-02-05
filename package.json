@@ -78,6 +78,7 @@
     "recharts": "^2.15.4",
     "sonner": "^1.4.41",
     "svix": "^1.84.1",
+    "swr": "^2.4.0",
     "tabler": "^1.0.0",
     "tailwind-merge": "^3.4.0",
     "tanstack": "^1.0.3",
