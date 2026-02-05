@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 import { Dialog, DialogContent } from '../ui/dialog';
 import { ProgressWithLabel } from '../ui/progress-with-label';
+import { mutate } from 'swr';
 
 type Props = {
   user: {
@@ -68,10 +69,14 @@ const GenerateFormPlanClient = ({ user }: Props) => {
             body: JSON.stringify({form}),
         })
         const data = await response.json()
+        console.log("Data: "+data);
+        mutate("/api/plans/get-all", (oldPlans: any[] = []) => {
+            return [...oldPlans, data.plan]; // assuming your API returns the new plan object
+        }, false); // false = don't revalidate immediately
         
         if(response.ok){
             toast.success("Plan generated successfully!")
-            router.push('/dashboard')
+            router.push(`/dashboard/plans/${data.plan.id}`);
         }
     } catch (error) {
         console.error(error);
@@ -261,9 +266,10 @@ const GenerateFormPlanClient = ({ user }: Props) => {
             </form>
             </CardContent>
         </Card>
-        <Dialog open={loading}>
-            <DialogContent className="w-96 text-center">
+        <Dialog open={loading} >
+            <DialogContent className="w-125  flex flex-col gap-4 text-center p-10 justify-around">
                 <ProgressWithLabel progress={progress} />
+                <p className='text-xs text-muted-foreground'>Please wait while your plan is being generated...</p>
             </DialogContent>
         </Dialog>
     </div>

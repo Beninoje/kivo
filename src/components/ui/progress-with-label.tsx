@@ -7,7 +7,7 @@ type Props = {
 
 export function ProgressWithLabel({ progress }: Props) {
   return (
-    <Field className="w-full max-w-sm mx-auto">
+    <Field className="w-full">
       <FieldLabel htmlFor="progress-upload" className="flex justify-between">
         <span>Generating your plan...</span>
         <span>{Math.round(progress)}%</span>
