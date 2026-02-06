@@ -1,55 +1,30 @@
+"use client"
 import React from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Calendar, ChevronDownIcon } from 'lucide-react'
-import { trpc } from '@/utils/trpc'
-import { int } from 'zod'
 import { formatDateLong } from '@/utils/date'
+import { useRouter } from 'next/navigation'
+import { PlanProps } from '@/constants/types'
 
-interface WorkoutPlan {
-    day:string;
-    exercises: {
-        exercise: string;
-        sets: number;
-        reps: number;
-    }[];
-}
-interface DietPlan {
-    calorieGoal:number;
-    days:DietPlanDays[];
-}
-interface DietPlanDays {
-    day:string;
-    meals:Meals[];
-}
-interface Food {
-  name: string;
-  unit: string;
-  quantity: number;
-}
-
-interface Meals {
-  name: string;
-  foods: Food[];
-}
-type Props = {
-  plan: {
-    name: string;
-    createdAt: Date;
-    workoutPlan: WorkoutPlan[];
-    dietPlan: DietPlan;
-  };
-}
-
-export const PlanIdUI = ({plan}: Props) => {
+export const PlanIdUI = ({plan}: PlanProps) => {
+  const router = useRouter();
   return (
     <div className='h-full mx-auto max-w-7xl px-6 space-y-10'>
       <div className="pt-10">
-        <header className='w-full text-left'>
-          <h1 className='text-3xl font-semibold'>Plan: {plan?.name}</h1>
-          <p className='text-muted-foreground text-sm'>Created at: {formatDateLong(plan.createdAt)}</p>
+        <header className='w-full '>
+          <nav className="flex justify-between items-center border-b pb-4">
+            <div className="text-left">
+              <h1 className='text-3xl font-semibold'>Plan: {plan?.name}</h1>
+              <p className='text-muted-foreground text-sm'>Created at: {formatDateLong(plan.createdAt)}</p>
+
+            </div>
+            <div className="">
+              <Button variant="outline" size="sm" className='rounded-md' onClick={() => router.push(`/dashboard/plans/${plan.id}/edit`)}>Edit Plan</Button>
+            </div>
+          </nav>
         </header>
         <div className="pt-10">
           <Tabs defaultValue="workout" className="w-full">

@@ -22,7 +22,6 @@ const PlanId = async ({params}: Props) => {
         id: Number(id),
       },
     });
-    console.log("Plan: ", plan);
   return (
     <PlanIdUI plan={plan!}/>
   )

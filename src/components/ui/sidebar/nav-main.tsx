@@ -82,7 +82,6 @@ export function NavMain({ plans }: NavMainProps) {
   }
 }, [plans, selectedPlan, setSelectedPlan])
   const pathname = usePathname();
-  console.log("Current pathname:", pathname);
   const homeClasses = getNavItemClasses("/dashboard",pathname);
   const voiceClasses = getNavItemClasses(
   "/dashboard/generate/voice",

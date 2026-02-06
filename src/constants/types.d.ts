@@ -1,0 +1,36 @@
+export interface WorkoutPlan {
+    day:string;
+    exercises: {
+        id:string;
+        exercise: string;
+        sets: number;
+        reps: number;
+    }[];
+}
+export interface DietPlan {
+    calorieGoal:number;
+    days:DietPlanDays[];
+}
+export interface DietPlanDays {
+    day:string;
+    meals:Meals[];
+}
+export interface Food {
+  name: string;
+  unit: string;
+  quantity: number;
+}
+
+export interface Meals {
+  name: string;
+  foods: Food[];
+}
+export type PlanProps = {
+  plan: {
+    id: number;
+    name: string;
+    createdAt: Date;
+    workoutPlan: WorkoutPlan[];
+    dietPlan: DietPlan;
+  };
+}

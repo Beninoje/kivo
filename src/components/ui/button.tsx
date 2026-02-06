@@ -21,7 +21,9 @@ const buttonVariants = cva(
                 link: "text-primary underline-offset-4 hover:underline",
                 stroke: "border-2 border-current bg-transparent hover:text-background relative overflow-hidden",
                 white: "bg-white text-black hover:bg-primary hover:text-white",
-                shimmer: "bg-neutral-900 text-white border border-white/10"
+                shimmer: "bg-neutral-900 text-white border border-white/10",
+                alert: "bg-red-950 text-red-100 hover:bg-red-800 border border-red-900",
+
             },
             size: {
                 default: "h-9 px-4 py-2",
