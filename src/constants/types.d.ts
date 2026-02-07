@@ -7,6 +7,11 @@ export interface WorkoutPlan {
         reps: number;
     }[];
 }
+type NewExercise = {
+  exercise: string
+  sets: string
+  reps: string
+}
 export interface DietPlan {
     calorieGoal:number;
     days:DietPlanDays[];
