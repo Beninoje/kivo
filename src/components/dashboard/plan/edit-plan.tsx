@@ -9,6 +9,7 @@ import { formatDateLong } from '@/utils/date'
 import { useRouter } from 'next/navigation'
 import { PlanProps, WorkoutPlan } from '@/constants/types'
 import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd'
 import { CustomCollapsible } from '@/components/ui/custom-collapsible'
 import { toast } from 'sonner'
@@ -16,14 +17,24 @@ import { toast } from 'sonner'
 
 const EditPlanUI = ({plan}: PlanProps) => {
     const [workoutPlan, setWorkoutPlan] = React.useState(plan.workoutPlan)
+    const [dietPlan, setDietPlan] = React.useState(plan.dietPlan)
     const originalExerciseNamesRef = React.useRef<Record<string, string>>({})
     const originalExerciseSetsRef = React.useRef<Record<string, number>>({})
     const originalExerciseRepsRef = React.useRef<Record<string, number>>({})
+    const [mealDrafts, setMealDrafts] = React.useState<Record<string, { mealName: string; quantity: string; unit: string }>>({})
     const [mondayDraft, setMondayDraft] = React.useState({ exercise: "", sets: "", reps: "" })
     const [tuesdayDraft, setTuesdayDraft] = React.useState({ exercise: "", sets: "", reps: "" })
     const [wednesdayDraft, setWednesdayDraft] = React.useState({ exercise: "", sets: "", reps: "" })
     const [thursdayDraft, setThursdayDraft] = React.useState({ exercise: "", sets: "", reps: "" })
     const [fridayDraft, setFridayDraft] = React.useState({ exercise: "", sets: "", reps: "" })
+
+
+    const [mondayFoodDraft, setMondayFoodDraft] = React.useState({ foodName: "", quantity: "", unit: "grams" })
+    const [tuesdayFoodDraft, setTuesdayFoodDraft] = React.useState({ foodName: "", quantity: "", unit: "grams" })
+    const [wednesdayFoodDraft, setWednesdayFoodDraft] = React.useState({ foodName: "", quantity: "", unit: "grams" })
+    const [thursdayFoodDraft, setThursdayFoodDraft] = React.useState({ foodName: "", quantity: "", unit: "grams" })
+    const [fridayFoodDraft, setFridayFoodDraft] = React.useState({ foodName: "", quantity: "", unit: "grams" })
+
 
 
     const getDraft = (day: string) => {
@@ -34,6 +45,239 @@ const EditPlanUI = ({plan}: PlanProps) => {
             case "Thursday": return thursdayDraft
             case "Friday": return fridayDraft
             default: return { exercise: "", sets: "", reps: "" }
+        }
+    }
+
+    const unitOptions = ["grams", "ml", "pieces", "cups", "tbsp", "tsp", "scoops"]
+
+    const getMealDraft = (day: string, mealName: string) =>
+        mealDrafts[`${day}:${mealName}`] ?? { mealName: "", quantity: "", unit: "grams" }
+
+    const updateMealDraft = (day: string, mealName: string, patch: Partial<{ mealName: string; quantity: string; unit: string }>) => {
+        setMealDrafts(prev => ({
+            ...prev,
+            [`${day}:${mealName}`]: { ...getMealDraft(day, mealName), ...patch }
+        }))
+    }
+
+    const addMealToDay = (dayName: string, mealName: string) => {
+        const draft = getMealDraft(dayName, mealName)
+        if (!draft.mealName || !draft.quantity) {
+            toast.error("Please fill out all meal fields before adding.")
+            return
+        }
+        const quantityNumber = Number(draft.quantity)
+        if (Number.isNaN(quantityNumber) || quantityNumber <= 0) {
+            toast.error("Quantity must be greater than 0")
+            return
+        }
+        const foodId = crypto.randomUUID()
+        setDietPlan(prev => ({
+            ...prev,
+            days: prev.days.map(day =>
+                day.day === dayName
+                    ? {
+                        ...day,
+                        meals: day.meals.map(meal =>
+                            meal.name === mealName
+                                ? {
+                                    ...meal,
+                                    foods: [
+                                        ...meal.foods,
+                                        {
+                                            id: foodId,
+                                            name: draft.mealName,
+                                            quantity: quantityNumber,
+                                            unit: draft.unit
+                                        }
+                                    ]
+                                }
+                                : meal
+                        )
+                    }
+                    : day
+            )
+        }))
+
+        saveMeal(dayName, mealName, foodId, draft.mealName, quantityNumber, draft.unit)
+
+        setMealDrafts(prev => ({
+            ...prev,
+            [`${dayName}:${mealName}`]: { mealName: "", quantity: "", unit: "grams" }
+        }))
+    }
+
+    const saveMeal = async (dayName: string, mealName: string, foodId: string, foodName: string, quantity: number, unit: string) => {
+        try {
+            const response = await fetch("/api/plans/diet-plan/add-meal", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    planId: plan.id,
+                    dayName,
+                    mealName,
+                    foodId,
+                    foodName,
+                    quantity,
+                    unit
+                })
+            })
+            if (!response.ok) {
+                throw new Error("Failed to add meal")
+            }
+            toast.success("Meal added to " + dayName)
+        } catch (error) {
+            toast.error("Failed to add meal")
+        }
+    }
+
+    const deleteMeal = async (dayName:string, mealName:string, foodId:string) => {
+        setDietPlan(prev => ({
+            ...prev,
+            days: prev.days.map(day =>
+                day.day === dayName ? {
+                    ...day,
+                    meals: day.meals.map(meal => meal.name === mealName ? { ...meal, foods: meal.foods.filter(food => food.id !== foodId) } : meal)
+                } : day
+            )
+        }))
+        try {
+            const response = await fetch("/api/plans/diet-plan/delete-meal", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ planId: plan.id, dayName, mealName, foodId })
+            })
+            if (!response.ok) {
+                throw new Error("Failed to delete meal")
+            }
+            toast.success("Meal deleted from " + dayName)
+        }
+        catch (error) {
+            toast.error("Failed to delete meal")
+        }
+    }
+
+    const updateFoodField = (
+        dayName: string,
+        mealIndex: number,
+        foodIndex: number,
+        patch: Partial<{ name: string; quantity: number; unit: string }>
+    ) => {
+        setDietPlan(prev => ({
+            ...prev,
+            days: prev.days.map(day => {
+                if (day.day !== dayName) return day
+                return {
+                    ...day,
+                    meals: day.meals.map((meal, mIndex) => {
+                        if (mIndex !== mealIndex) return meal
+                        return {
+                            ...meal,
+                            foods: meal.foods.map((food, fIndex) =>
+                                fIndex === foodIndex ? { ...food, ...patch } : food
+                            )
+                        }
+                    })
+                }
+            })
+        }))
+    }
+
+    const saveFoodField = async (
+        dayName: string,
+        mealIndex: number,
+        foodIndex: number,
+        food: { name: string; quantity: number; unit: string }
+    ) => {
+        if(food.quantity == 0) {
+            toast.error("Quantity must be greater than 0")
+            return
+        }
+        if(food.unit == "") {
+            toast.error("Unit is required")
+            return
+        }
+        if(food.name == "") {
+            toast.error("Food name is required")
+            return
+        }
+        try {
+            const response = await fetch("/api/plans/diet-plan/update-food", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    planId: plan.id,
+                    dayName,
+                    mealIndex,
+                    foodIndex,
+                    foodName: food.name,
+                    quantity: food.quantity,
+                    unit: food.unit
+                })
+            })
+            if (!response.ok) {
+                throw new Error("Failed to update food")
+            }
+            toast.success("Food updated successfully")
+        } catch (error) {
+            toast.error("Failed to update food")
+        }
+    }
+
+    const onDietDragEnd = (result: any) => {
+        const { source, destination } = result
+        if (!destination) return
+        if (source.droppableId !== destination.droppableId) return
+
+        if (!source.droppableId.startsWith("diet-foods:")) return
+
+        const [, dayName, mealIndexString] = source.droppableId.split(":")
+        const mealIndex = Number(mealIndexString)
+        const day = dietPlan.days.find(d => d.day === dayName)
+        const meal = day?.meals[mealIndex]
+        if (!day || !meal || Number.isNaN(mealIndex)) return
+
+        const items = Array.from(meal.foods)
+        const [moved] = items.splice(source.index, 1)
+        items.splice(destination.index, 0, moved)
+
+        setDietPlan(prev => ({
+            ...prev,
+            days: prev.days.map(d => {
+                if (d.day !== dayName) return d
+                return {
+                    ...d,
+                    meals: d.meals.map((m, mIndex) =>
+                        mIndex === mealIndex ? { ...m, foods: items } : m
+                    )
+                }
+            })
+        }))
+        saveDietFoodOrder(dayName, mealIndex, items)
+    }
+
+    const saveDietFoodOrder = async (
+        dayName: string,
+        mealIndex: number,
+        foods: { name: string; quantity: number; unit: string }[]
+    ) => {
+        try {
+            const response = await fetch("/api/plans/diet-plan/update-food-order", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    planId: plan.id,
+                    dayName,
+                    mealIndex,
+                    foods
+                })
+            })
+            if (!response.ok) {
+                throw new Error("Failed to update food order")
+            }
+            toast.success("Food order updated successfully")
+        } catch (error) {
+            toast.error("Failed to update food order")
         }
     }
 
@@ -475,39 +719,187 @@ const EditPlanUI = ({plan}: PlanProps) => {
                             daily calorie goal
                         </span>
                         <span className='uppercase'>
-                            {plan.dietPlan.calorieGoal} kcal
+                            {dietPlan.calorieGoal} kcal
                         </span>
                     </div>
-                <Card className="mx-auto w-full py-0 mt-3 bg-[#2f2f2f]">
-                    <CardContent className='px-0'>
-                        {plan.dietPlan.days.map((day) => (
-                            <Collapsible key={day.day} className="rounded-md p-3">
-                                <CollapsibleTrigger className="group flex w-full items-center justify-between px-3 py-2 text-sm cursor-pointer duration-200 hover:bg-accent rounded-lg uppercase">
-                                {day.day}
-                                <ChevronDownIcon className="w-5 h-5 ml-auto transition-transform duration-400 group-data-panel-open:rotate-180" />
-                                </CollapsibleTrigger>
-                                <CollapsibleContent>
-                                <ul className="flex flex-col gap-3 mt-4">
-                                    {day.meals.map((meal) => (
-                                    <li key={meal.name} className="flex flex-col items-start border rounded-lg py-2 px-4 text-sm">
-                                        <div className="text-blue-500">{meal.name}</div>
-                                        <div className="flex flex-col gap-1">
-                                        {meal.foods.map((food) => (
-                                            <div key={food.name} className='text-xs'>
-                                            {food.name} — {food.quantity} {food.unit}
-                                            </div>
-                                        ))}
-                                        </div>
-                                    </li>
-                                    ))}
-                                </ul>
-                                </CollapsibleContent>
-                            </Collapsible>
-                            ))}
-
-                        
-                    </CardContent>
-                </Card>
+                    <Card className="mx-auto w-full py-0 bg-[#2f2f2f] mt-8">
+                        <CardContent className='px-0'>
+                            <DragDropContext onDragEnd={onDietDragEnd}>
+                                {dietPlan.days.map((day) => {
+                                    return (
+                                        <CustomCollapsible
+                                            key={day.day}
+                                            title={day.day}
+                                            extraLabel={`${day.meals.length} MEALS`}
+                                        >
+                                            <ul className="flex flex-col gap-2 mt-2">
+                                                {day.meals.map((meal, index) => 
+                                                    {
+                                                        const draft = getMealDraft(day.day, meal.name)
+                                                    return (
+                                                    <>
+                                                    <li
+                                                                key={`${day.day}-${meal.name}-${index}`}
+                                                                className="flex items-center justify-between gap-2 rounded-lg transition group "
+                                                            >
+                                                                <div className="flex flex-1 justify-between items-center  text-sm rounded-lg transition ">
+                                                                    <div className="flex flex-col gap-2 w-full">
+                                                                        <div className="text-base font-medium text-blue-400">{meal.name}</div>
+                                                                        <Droppable droppableId={`diet-foods:${day.day}:${index}`}>
+                                                                            {(provided) => (
+                                                                                <ul
+                                                                                    ref={provided.innerRef}
+                                                                                    {...provided.droppableProps}
+                                                                                    className="flex flex-col gap-2"
+                                                                                >
+                                                                                    {meal.foods.map((food, foodIndex) => {
+                                                                                        
+                                                                                    return (
+                                                                                        <Draggable
+                                                                                            key={`${day.day}-${meal.name}-${index}-food-${foodIndex}`}
+                                                                                            draggableId={`food-${day.day}-${index}-${foodIndex}`}
+                                                                                            index={foodIndex}
+                                                                                        >
+                                                                                            {(provided) => (
+                                                                                                <li
+                                                                                                    ref={provided.innerRef}
+                                                                                                    {...provided.draggableProps}
+                                                                                                    style={{ ...provided.draggableProps.style }}
+                                                                                                    className="flex items-center gap-2 rounded-lg px-2"
+                                                                                                >
+                                                                                                    <div {...provided.dragHandleProps} className="cursor-grab px-2">
+                                                                                                        <GripVerticalIcon className="w-4 h-4" />
+                                                                                                    </div>
+                                                                                                    
+                                                                                                    <Input
+                                                                                                        value={food.name}
+                                                                                                        onChange={(e) =>
+                                                                                                            updateFoodField(day.day, index, foodIndex, { name: e.target.value })
+                                                                                                        }
+                                                                                                    onBlur={() =>
+                                                                                                        saveFoodField(day.day, index, foodIndex, food)
+                                                                                                    }
+                                                                                                        placeholder="Food name"
+                                                                                                        className="h-8 w-full px-2 border border-transparent bg-transparent text-xs focus:border-border focus:bg-background focus:ring-0 hover:border-border/50 transition"
+                                                                                                    />
+                                                                                                    <div className="flex items-center gap-2">
+                                                                                                        <Input
+                                                                                                            value={String(food.quantity)}
+                                                                                                            onChange={(e) =>
+                                                                                                                updateFoodField(day.day, index, foodIndex, { quantity: Number(e.target.value) })
+                                                                                                            }
+                                                                                                    onBlur={() =>
+                                                                                                        saveFoodField(day.day, index, foodIndex, food)
+                                                                                                    }
+                                                                                                            placeholder="Qty"
+                                                                                                            type="number"
+                                                                                                            className="h-8 w-20 px-2 border border-transparent bg-transparent text-xs focus:border-border focus:bg-background focus:ring-0 hover:border-border/50 transition"
+                                                                                                        />
+                                                                                                        <Select
+                                                                                                            value={food.unit}
+                                                                                                    onValueChange={(value) => {
+                                                                                                        updateFoodField(day.day, index, foodIndex, { unit: value })
+                                                                                                        saveFoodField(day.day, index, foodIndex, { ...food, unit: value })
+                                                                                                    }}
+                                                                                                        >
+                                                                                                            <SelectTrigger className="h-8 w-24">
+                                                                                                                <SelectValue placeholder="Unit" />
+                                                                                                            </SelectTrigger>
+                                                                                                            <SelectContent>
+                                                                                                                {unitOptions.map((unit) => (
+                                                                                                                    <SelectItem key={unit} value={unit}>
+                                                                                                                        {unit}
+                                                                                                                    </SelectItem>
+                                                                                                                ))}
+                                                                                                            </SelectContent>
+                                                                                                        </Select>
+                                                                                                        <div className="">
+                                                                                                            <Button className='px-2 rounded-sm' variant="alert" onClick={() =>{ 
+                                                                                                                    deleteMeal(day.day,meal.name,food.id)
+                                                                                                                }}>
+                                                                                                                <Trash className='w-3 h-3 text-red-400' />
+                                                                                                            </Button>
+                                                                                                        </div>
+                                                                                                    </div>
+                                                                                                </li>
+                                                                                            )}
+                                                                                        </Draggable>
+                                                                                    )})}
+                                                                                    {provided.placeholder}
+                                                                                </ul>
+                                                                            )}
+                                                                        </Droppable>
+                                                                    </div>
+                                                                </div>
+                                                                
+                                                    </li>
+                                                    <li className="w-full flex items-center justify-between gap-2 rounded-lg px-2">
+                                                    <div className="flex flex-1 items-center gap-2">
+                                                        <Button
+                                                            variant="ghost"
+                                                            className="cursor-pointer px-2 rounded-sm"
+                                                            onClick={() => addMealToDay(day.day, meal.name )}
+                                                        >
+                                                            <Plus className="w-4 h-4" />
+                                                        </Button>
+                                                        <Input
+                                                            value={draft.mealName}
+                                                            onChange={(e) => updateMealDraft(day.day, meal.name, { mealName: e.target.value })}
+                                                            placeholder="Food name"
+                                                            className="h-8 w-full px-2 border border-transparent bg-transparent text-xs focus:border-border focus:bg-background focus:ring-0 hover:border-border/50 transition"
+                                                        />
+                                                    </div>
+                                                    <div className="w-1/4 flex items-center gap-2">
+                                                        <Input
+                                                            value={draft.quantity}
+                                                            onChange={(e) => updateMealDraft(day.day, meal.name, { quantity: e.target.value })}
+                                                            placeholder="Qty"
+                                                            type="number"
+                                                            className="h-8 w-20 px-2 border border-transparent bg-transparent text-sm focus:border-border focus:bg-background focus:ring-0 hover:border-border/50 transition"
+                                                        />
+                                                        <Select
+                                                            value={draft.unit}
+                                                            onValueChange={(value) => updateMealDraft(day.day, meal.name, { unit: value })}
+                                                        >
+                                                            <SelectTrigger className="h-8 w-28">
+                                                                <SelectValue placeholder="Unit" />
+                                                            </SelectTrigger>
+                                                            <SelectContent>
+                                                                {unitOptions.map((unit) => (
+                                                                    <SelectItem key={unit} value={unit}>
+                                                                        {unit}
+                                                                    </SelectItem>
+                                                                ))}
+                                                            </SelectContent>
+                                                        </Select>
+                                                        <div className="">
+                                                            <Button
+                                                                className='px-2 rounded-sm'
+                                                                variant="outline"
+                                                                onClick={() =>
+                                                                    updateMealDraft(day.day, meal.name, {
+                                                                        mealName: "",
+                                                                        quantity: "",
+                                                                        unit: "grams"
+                                                                    })
+                                                                }
+                                                            >
+                                                                <RefreshCcw className='w-4 h-4 text-white'/>
+                                                            </Button>
+                                                        </div>
+                                                    </div>
+                                                </li>
+                                                    </>
+                                                )})}
+                                                
+                                                        
+                                            </ul>
+                                        </CustomCollapsible>
+                                    )
+                                })}
+                            </DragDropContext>
+                        </CardContent>
+                    </Card>
                 </TabsContent>
             
           </Tabs>

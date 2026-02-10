@@ -21,6 +21,7 @@ export interface DietPlanDays {
     meals:Meals[];
 }
 export interface Food {
+  id: string;
   name: string;
   unit: string;
   quantity: number;
