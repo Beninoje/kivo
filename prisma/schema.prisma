@@ -14,9 +14,28 @@ model User {
   lastName  String
   email     String   @unique
 
-  createdAt DateTime @default(now())
-  fitnessProfile FitnessProfile?
-  plans      Plan[]
+  createdAt         DateTime @default(now())
+  fitnessProfile    FitnessProfile?
+  plans             Plan[]
+  weightLogs        WeightLog[]
+  calorieLogs       CalorieLog[]
+}
+model CalorieLog{
+  id            Int      @id @default(autoincrement())
+  userId        String
+  calories      Int
+  loggedAt      DateTime
+  createdAt     DateTime @default(now())
+  user User @relation(fields: [userId], references: [clerkId])
+}
+
+model WeightLog{
+  id            Int      @id @default(autoincrement())
+  userId        String
+  weightKg      Float
+  loggedAt      DateTime
+  createdAt     DateTime @default(now())
+  user User @relation(fields: [userId], references: [clerkId])
 }
 
 model FitnessProfile{
@@ -83,6 +102,29 @@ model Plan {
   createdAt     DateTime @default(now())
 
   user User @relation(fields: [userId], references: [clerkId])
+  workoutSession WorkoutSession[]
+}
+
+model WorkoutSession {
+  id              Int   @id @default(autoincrement())
+  userId          String
+
+  planId          Int?   @unique
+  exerciseId     String?
+
+  scheduledDate   DateTime?
+  completedAt     DateTime @default(now())
+
+  durationMin     Int?
+  perceivedEffort Int?  
+
+  notes           String?
+
+  createdAt       DateTime @default(now())
+
+  plan Plan? @relation(fields: [planId], references: [id])
+
+  @@index([userId, completedAt])
 }
 
 

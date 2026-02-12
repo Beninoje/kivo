@@ -92,6 +92,11 @@ const formClasses = getNavItemClasses(
   "/dashboard/generate/form",
   pathname
 )
+
+const progressClasses = getNavItemClasses(
+  "/dashboard/progress",
+  pathname
+)
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Main</SidebarGroupLabel>
@@ -216,9 +221,9 @@ const formClasses = getNavItemClasses(
       <SidebarMenu>
         <SidebarMenuItem>
           <a href="/dashboard/progress">
-            <SidebarMenuButton>
-              <ChartLine />
-              <span>Progress</span>
+            <SidebarMenuButton className={`${progressClasses.button} cursor-pointer`}>
+              <ChartLine className={progressClasses.icon}/>
+              <span className={progressClasses.text}>Progress</span>
             </SidebarMenuButton>
           </a>
         </SidebarMenuItem>

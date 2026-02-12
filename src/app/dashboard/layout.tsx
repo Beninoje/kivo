@@ -12,7 +12,7 @@ const DashboardLayout = async ({children}: {children: React.ReactNode}) => {
 const userDB = await getCurrentUser();
   const plainUser = userDB
     ? {
-        id: userDB?.id,
+        id: userDB?.id.toString(),
         firstName: userDB?.firstName,
         lastName: userDB?.lastName,
         email: userDB?.email,

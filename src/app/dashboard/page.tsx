@@ -9,17 +9,17 @@ import { prisma } from '@/lib/prisma';
 
 
 const HomeDashboard = async () => {
-  const user = await currentUser();
   const userDB = await getCurrentUser();
   
   console.log("USER DB:", userDB);
   const plainUser = userDB
     ? {
-        id: userDB?.id,
+        id: userDB?.id.toString(),
         firstName: userDB?.firstName,
         lastName: userDB?.lastName,
         email: userDB?.email,
         plans: userDB?.plans || [],
+        
       }
     : null;
 
