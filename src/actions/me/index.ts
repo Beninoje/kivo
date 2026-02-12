@@ -12,7 +12,13 @@ export const getCurrentUser = async () => {
             where:{clerkId:userId},
             include:{
                 fitnessProfile:true,
-                plans:true
+                plans:true,
+                weightLogs: {
+                    orderBy: { loggedAt: "desc" }
+                },
+                calorieLogs: {
+                    orderBy: { loggedAt: "desc" }
+                }
             }
         });
         return user;

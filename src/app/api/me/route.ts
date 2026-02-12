@@ -12,7 +12,13 @@ export async function GET(req:Request){
             where:{clerkId:userId},
             include:{
                 fitnessProfile:true,
-                plans:true
+                plans:true,
+                weightLogs: {
+                    orderBy: { loggedAt: "desc" }
+                },
+                calorieLogs: {
+                    orderBy: { loggedAt: "desc" }
+                }
             }
         });
         if (!user) {
