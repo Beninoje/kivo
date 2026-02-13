@@ -1,5 +1,5 @@
 "use client"
-import React from 'react'
+import React, { useMemo } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -25,7 +25,7 @@ import { toast } from 'sonner'
 import useSWR, { mutate } from 'swr'
 import { MoreVertical, Pen } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { isSameDay } from 'date-fns'
+import { addDays, isSameDay, isWithinInterval, startOfWeek } from 'date-fns'
 
 type WeightLog = {
   id: number;
@@ -236,6 +236,22 @@ const ProgressClient = ({user}: Props) => {
       setIsEditCaloriesOpen(false)
     }
   }
+
+
+const weeklyCalories = useMemo(() => {
+  if (!calorieLogs) return 0;
+
+  const start = startOfWeek(new Date(), { weekStartsOn: 1 }); // Monday
+  const end = addDays(start, 4); // Friday
+
+  return calorieLogs
+    .filter((log: CalorieLog) =>
+      isWithinInterval(new Date(log.loggedAt), { start, end })
+    )
+    .reduce((acc: number, log: CalorieLog) => acc + log.calories, 0);
+
+}, [calorieLogs]);
+
   return (
     <div className="h-full mx-auto max-w-7xl px-6 space-y-8">
       <header className="pt-8">
@@ -270,7 +286,7 @@ const ProgressClient = ({user}: Props) => {
             <CardDescription>Sessions completed</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-semibold">--</div>
+            <div className="text-3xl font-semibold">{isLoadingUserData ? "..." : weeklyCalories} kcal</div>
             <div className="text-xs text-muted-foreground">This week</div>
           </CardContent>
         </Card>
