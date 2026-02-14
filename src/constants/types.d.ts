@@ -40,3 +40,10 @@ export type PlanProps = {
     dietPlan: DietPlan;
   };
 }
+export type Plan = {
+  id: number;
+  name: string;
+  createdAt: Date;
+  workoutPlan: WorkoutPlan[];
+  dietPlan: DietPlan;
+}

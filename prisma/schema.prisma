@@ -109,16 +109,15 @@ model WorkoutSession {
   id              Int   @id @default(autoincrement())
   userId          String
 
-  planId          Int?   @unique
+  planId          Int?
   exerciseId     String?
 
-  scheduledDate   DateTime?
+
   completedAt     DateTime @default(now())
 
   durationMin     Int?
-  perceivedEffort Int?  
+  perceivedEffort EffortLevel?  
 
-  notes           String?
 
   createdAt       DateTime @default(now())
 
@@ -126,5 +125,13 @@ model WorkoutSession {
 
   @@index([userId, completedAt])
 }
+// To run a migration for your Prisma schema, use the following command in your terminal:
+// npx prisma migrate dev --name <migration-name>
+// Replace <migration-name> with a descriptive name for your migration, e.g. "add_workout_session"
 
-
+enum EffortLevel {
+  EASY
+  MODERATE
+  HARD
+  MAX
+}

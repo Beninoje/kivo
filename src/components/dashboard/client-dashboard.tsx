@@ -14,9 +14,10 @@ import { Button } from "@/components/ui/button"
 import { ChartPieChart } from '@/components/dashboard/calorie-pie-chart';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { IconDotsVertical } from '@tabler/icons-react';
-import { Plan, User } from '@/generated/prisma/browser';
+
 import { getGreetingBasedOnTime, getTodayName, isSameDay } from '@/utils/date';
 import { Dumbbell } from 'lucide-react';
+import { Plan, WorkoutPlan } from '@/constants/types';
 
 
 type Props = {
@@ -34,9 +35,7 @@ const ClientDashboard = ({user}:Props) => {
 
   const todayName = getTodayName()
 
-  const todaysWorkout = selectedPlan?.workoutPlan?.find(
-    (workout:any) => workout.day === todayName
-  )
+  const todaysWorkout = selectedPlan?.workoutPlan.find((workout:WorkoutPlan) => workout.day === todayName)
 
   return (
         <div className="mx-auto max-w-7xl px-6 pb-10 pt-24 space-y-10">
@@ -86,11 +85,15 @@ const ClientDashboard = ({user}:Props) => {
                 <p className="font-medium">{selectedPlan?.name}</p>
               </div>
 
-              <ul className="text-sm space-y-1 opacity-90">
-                {todaysWorkout.exercises.map((exercise:any) => (
-                  <li key={exercise.id}>• {exercise.exercise} — {exercise.sets}×{exercise.reps || exercise.duration}</li>
-                ))}
-              </ul>
+              {todaysWorkout ? (
+                <ul className="text-sm space-y-1 opacity-90">
+                  {todaysWorkout.exercises.map((exercise: any) => (
+                    <li key={exercise.id}>• {exercise.exercise} — {exercise.sets}×{exercise.reps || exercise.duration}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-muted-foreground opacity-90">No Workouts for today</p>
+              )}
 
               <Button className="w-fit rounded-lg py-1! px-3" variant="primary"   >
                 <a href={`/dashboard/plan/${selectedPlan?.id}`}>

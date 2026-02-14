@@ -1,5 +1,5 @@
 "use client"
-import React, { useMemo } from 'react'
+import React, { useEffect, useMemo } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -14,18 +14,20 @@ import {
   DialogTitle,
   DialogTrigger
 } from '@/components/ui/dialog'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { FitnessProfile, Plan } from '@/generated/prisma/client';
+import { EffortLevel, FitnessProfile, Plan } from '@/generated/prisma/client';
 import { toast } from 'sonner'
 import useSWR, { mutate } from 'swr'
-import { MoreVertical, Pen } from 'lucide-react'
+import { ArrowRight, ArrowRightIcon, MoreVertical, Pen, Check } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { addDays, isSameDay, isWithinInterval, startOfWeek } from 'date-fns'
+import { Checkbox } from '@/components/ui/checkbox'
 
 type WeightLog = {
   id: number;
@@ -41,6 +43,16 @@ type CalorieLog = {
   loggedAt: string;
 }
 
+type WorkoutSession = {
+  id: number;
+  userId: string;
+  planId: number | null;
+  exerciseId: string | null;
+  completedAt: string;
+  durationMin: number | null;
+  perceivedEffort: number | null;
+}
+
 type Props = {
   user: {
     id: string;
@@ -51,14 +63,18 @@ type Props = {
     fitnessProfile: FitnessProfile | null;
     weightLogs?: WeightLog[];
     calorieLogs?: CalorieLog[];
+    workoutSessions?: WorkoutSession[];
   } | null;
 }
 
 const ProgressClient = ({user}: Props) => {
+  const dayName = new Date().toLocaleDateString("en-US", { weekday: "long" })
   const fetcher = (url: string) => fetch(url).then(res => res.json())
   const { data: userData, isLoading: isLoadingUserData } = useSWR("/api/me", fetcher, { fallbackData: user })
   const weightLogs = userData?.weightLogs ?? [];
   const calorieLogs = userData?.calorieLogs ?? [];
+  const workoutSessions = userData?.workoutSessions ?? [];
+  const plans = userData?.plans ?? [];
   const latestWeight = userData?.weightLogs?.[0]?.weightKg ?? userData?.fitnessProfile?.weightKg
   const [weightInput, setWeightInput] = React.useState(latestWeight ? String(latestWeight) : "")
   const [caloriesInput, setCaloriesInput] = React.useState("")
@@ -70,7 +86,22 @@ const ProgressClient = ({user}: Props) => {
   const [isAddOpen, setIsAddOpen] = React.useState(false)
   const [isAddCaloriesOpen, setIsAddCaloriesOpen] = React.useState(false)
   const [isEditCaloriesOpen, setIsEditCaloriesOpen] = React.useState(false)
+  const [completedExercises, setCompletedExercises] = React.useState<Record<string, boolean>>({})
+  const [workoutEffort, setWorkoutEffort] = React.useState<Record<string, string>>({})
+  const [workoutMinutes, setWorkoutMinutes] = React.useState<Record<string, string>>({})
+
+  const [completedWorkoutSessions, setCompletedWorkoutSessions] = React.useState<WorkoutSession[]>([])
+  useEffect(() => {
+    if (workoutSessions) {
+      const start = startOfWeek(new Date(), { weekStartsOn: 1 }); // Monday
+      const end = addDays(start, 6); // Sunday
+      setCompletedWorkoutSessions(workoutSessions.filter((session: WorkoutSession) =>
+        isWithinInterval(new Date(session.completedAt), { start, end })
+      ))
+    }
+  }, [workoutSessions])
   const router = useRouter();
+
   const handleAddWeightLog = async () => {
     try {
       setIsLoading(true);
@@ -238,22 +269,81 @@ const ProgressClient = ({user}: Props) => {
   }
 
 
-const weeklyCalories = useMemo(() => {
-  if (!calorieLogs) return 0;
+    const weeklyCalories = useMemo(() => {
+    if (!calorieLogs) return 0;
 
-  const start = startOfWeek(new Date(), { weekStartsOn: 1 }); // Monday
-  const end = addDays(start, 4); // Friday
+    const start = startOfWeek(new Date(), { weekStartsOn: 1 }); // Monday
+    const end = addDays(start, 4); // Friday
 
-  return calorieLogs
-    .filter((log: CalorieLog) =>
-      isWithinInterval(new Date(log.loggedAt), { start, end })
-    )
-    .reduce((acc: number, log: CalorieLog) => acc + log.calories, 0);
+    return calorieLogs
+        .filter((log: CalorieLog) =>
+        isWithinInterval(new Date(log.loggedAt), { start, end })
+        )
+        .reduce((acc: number, log: CalorieLog) => acc + log.calories, 0);
 
-}, [calorieLogs]);
+    }, [calorieLogs]);
+
+    const weeklyWorkouts = useMemo(() => {
+    if (!workoutSessions) return 0;
+
+    const start = startOfWeek(new Date(), { weekStartsOn: 1 }); // Monday
+    const end = addDays(start, 6); // Sunday
+
+    return workoutSessions.filter((session: WorkoutSession) =>
+        isWithinInterval(new Date(session.completedAt), { start, end })
+    ).length;
+    }, [workoutSessions]);
+
+    const handleSaveExercise = async (planId: number, exerciseId: string, durationMin: number, perceivedEffort: string) => {
+
+        if(Number.isNaN(durationMin) || durationMin <= 0) {
+            toast.error("Duration must be greater than 0")
+            return
+        }
+        if(!perceivedEffort) {
+            toast.error("Perceived effort is required")
+            return
+        }
+        const currentDayName = new Date().toLocaleDateString("en-US", { weekday: "long" });
+        const exerciseKey = `${planId}:${currentDayName}:${exerciseId}`;
+
+        if (!completedExercises[exerciseKey]) {
+            toast.error("Please check the exercise as completed to save.");
+            return;
+        }
+        try {
+            setIsLoading(true)
+            const response = await fetch("/api/me/create-workout-session", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    completedExercises: [
+                        {
+                            planId,
+                            exerciseId,
+                            durationMin: Number.isNaN(durationMin) ? null : durationMin,
+                            perceivedEffort,
+                            completedAt: new Date().toISOString()
+                        }
+                    ]
+                })
+            })
+            if (!response.ok) {
+                throw new Error("Failed to save exercise")
+            }
+            toast.success("Exercise saved")
+            mutate("/api/me")
+            router.refresh()
+        } catch (error) {
+            console.error(error)
+            toast.error("Failed to save exercise")
+        } finally {
+            setIsLoading(false)
+        }
+    }
 
   return (
-    <div className="h-full mx-auto max-w-7xl px-6 space-y-8">
+    <div className="h-full mx-auto max-w-7xl px-6 space-y-8 pb-10">
       <header className="pt-8">
         <h1 className="text-3xl font-semibold">Progress</h1>
         <p className="text-sm text-muted-foreground">Track workouts, weight, and nutrition over time.</p>
@@ -286,7 +376,9 @@ const weeklyCalories = useMemo(() => {
             <CardDescription>Sessions completed</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-semibold">{isLoadingUserData ? "..." : weeklyCalories} kcal</div>
+            <div className="text-3xl font-semibold">
+              {isLoadingUserData ? "..." : `${weeklyWorkouts} completed`}
+            </div>
             <div className="text-xs text-muted-foreground">This week</div>
           </CardContent>
         </Card>
@@ -301,7 +393,7 @@ const weeklyCalories = useMemo(() => {
             <CardDescription>Current calories intake</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-semibold">{isLoadingUserData ? "..." : calorieLogs.reduce((acc: number, log: CalorieLog) => acc + log.calories, 0)} kcal</div>
+            <div className="text-3xl font-semibold">{isLoadingUserData ? "..." : weeklyCalories} kcal</div>
             <div className="text-xs text-muted-foreground">{isLoadingUserData ? "..." : calorieLogs.length === 0 ? "No entries yet" : `Last logged: ${new Date(calorieLogs[0].loggedAt).toLocaleDateString()}`}</div>
           </CardContent>
         </Card>
@@ -552,10 +644,119 @@ const weeklyCalories = useMemo(() => {
               <CardDescription>Active plan and history</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="rounded-md border border-border/60 p-4 text-sm text-muted-foreground">
-                No plans available.
-              </div>
-              <Button variant="outline">Create plan</Button>
+              {plans.length === 0 ? (
+                <div className="rounded-md border border-border/60 p-4 text-sm text-muted-foreground">
+                  No plans available.
+                </div>
+              ) : (
+                plans.map((plan: Plan) => {
+                  const workoutPlan = plan.workoutPlan as { day: string; exercises: { id: string; exercise: string; sets: number; reps: number }[] }[] | undefined
+                  const todayPlan = workoutPlan?.find((day) => day.day === dayName)
+                  return (
+                    <div key={plan.id} className="rounded-md border border-border/60 p-4 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <div className="text-sm font-medium">{plan.name}</div>
+                          <div className="text-xs text-muted-foreground">Today: {dayName}</div>
+                        </div>
+                        <a
+                          href={`/dashboard/plan/${plan.id}`}
+                          className="inline-flex items-center gap-1 text-sm transition group hover:bg-accent hover:text-accent-foreground hover:shadow focus:outline-none rounded-md px-2 py-1 ghost-variant"
+                          style={{}}
+                        >
+                          <ArrowRight className="size-4 transition-transform " />
+                        </a>
+                      </div>
+
+                      {todayPlan?.exercises?.length ? (
+                        <div className="space-y-2">
+                          {todayPlan.exercises.map((exercise) => {
+                            const key = `${plan.id}:${dayName}:${exercise.id}`
+                            const start = startOfWeek(new Date(), { weekStartsOn: 1 }); // Monday
+                            const end = addDays(start, 6); // Sunday
+                            const session = completedWorkoutSessions.find((session: WorkoutSession) => session.exerciseId === exercise.id && isWithinInterval(new Date(session.completedAt), { start, end }) && plan.id === session.planId)
+                            return (
+                              <div key={key} className="flex items-center gap-3 rounded-md border border-border/50 p-2 text-sm">
+                                <Checkbox
+                                  checked={session ? true : completedExercises[key] ?? false}
+                                  onCheckedChange={() => {
+                                    if (session) {
+                                      toast.error("Exercise already completed");
+                                      return;
+                                    }
+                                    setCompletedExercises((prev) => ({
+                                      ...prev,
+                                      [key]: !(prev[key] ?? false)
+                                    }))
+                                  }}
+                                  className="h-4 w-4"
+                                  id={key}
+                                />
+                                <div className="flex-1">
+                                  <label htmlFor={key} className="font-medium cursor-pointer">
+                                    {exercise.exercise}
+                                  </label>
+                                  <div className="text-xs text-muted-foreground">
+                                    {exercise.sets} sets • {exercise.reps} reps
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <Select
+                                    value={session?.perceivedEffort ? String(session.perceivedEffort) : (workoutEffort[key] ?? "")}
+                                    onValueChange={(value) => {
+                                      if (session) return
+                                      setWorkoutEffort((prev) => ({ ...prev, [key]: value }))
+                                    }}
+                                    disabled={session ? true : false}
+                                  >
+                                    <SelectTrigger className="h-8 w-28 text-xs">
+                                      <SelectValue placeholder="Effort" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {["EASY", "MODERATE", "HARD", "MAX"].map((effort) => (
+                                        <SelectItem key={effort} value={effort }>
+                                          {effort}
+                                        </SelectItem>
+                                      ))}
+                                    </SelectContent>
+                                  </Select>
+                                  <Input
+                                    type="text"
+                                    placeholder="0"
+                                    disabled={session ? true : false}
+                                    value={session?.durationMin ?? workoutMinutes[key] ?? ""}
+                                    onChange={(e) => {
+                                      if (session) return
+                                      setWorkoutMinutes((prev) => ({ ...prev, [key]: e.target.value }))
+                                    }}
+                                    className="h-8 w-20 text-xs"
+                                  />
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="h-8 w-8 p-0 rounded-md"
+                                    onClick={() => handleSaveExercise(plan.id, exercise.id, Number(workoutMinutes[key]), workoutEffort[key])}
+                                    disabled={isLoading || session ? true : false}
+                                    aria-label="Save exercise"
+                                  >
+                                    {session ? (
+                                      <Check className="h-4 w-4" />
+                                    ) : (
+                                      <Check className="h-4 w-4" />
+                                    )}
+                                  </Button>
+                                </div>
+                              </div>    
+                            )
+                          })}
+                        </div>
+                      ) : (
+                        <div className="text-sm text-muted-foreground">No exercises for today.</div>
+                      )}
+                    </div>
+                  )
+                })
+              )}
             </CardContent>
           </Card>
         </TabsContent>

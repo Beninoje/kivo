@@ -24,8 +24,12 @@ export async function GET(req:Request){
         if (!user) {
             return new Response(JSON.stringify({ error: "User not found" }), { status: 404 });
         }
+        const workoutSessions = await prisma.workoutSession.findMany({
+            where: { userId },
+            orderBy: { completedAt: "desc" }
+        });
 
-        return new Response(JSON.stringify(user), { status: 200 });
+        return new Response(JSON.stringify({ ...user, workoutSessions }), { status: 200 });
     } catch (error) {
         console.error(error);
         return new Response(JSON.stringify({ error: "Failed to fetch user" }), { status: 500 });

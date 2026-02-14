@@ -21,7 +21,11 @@ export const getCurrentUser = async () => {
                 }
             }
         });
-        return user;
+        const workoutSessions = await prisma.workoutSession.findMany({
+            where: { userId },
+            orderBy: { completedAt: "desc" }
+        });
+        return { ...user, workoutSessions };
     } catch (error) {
         console.error("Failed to fetch current user:", error);
     }
