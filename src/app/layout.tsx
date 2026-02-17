@@ -4,6 +4,7 @@ import { base, handwriting, heading } from "../constants";
 import { cn, generateMetadata } from "../utils";
 import { ClerkProvider } from "@clerk/nextjs";
 import Providers from "@/components/providers/trpc-provider";
+import KivoChatBot from "@/components/dashboard/chat-bot/kiv-chat-bot";
 export const metadata = generateMetadata();
 
 export default function RootLayout({
@@ -25,7 +26,7 @@ export default function RootLayout({
                             suppressHydrationWarning
                         >
                             <Toaster richColors position="bottom-right" />
-                                {children}
+                            {children}
                         </body>
                     </html>
             </Providers>

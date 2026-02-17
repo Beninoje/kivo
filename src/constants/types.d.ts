@@ -47,3 +47,11 @@ export type Plan = {
   workoutPlan: WorkoutPlan[];
   dietPlan: DietPlan;
 }
+
+// KIVO CHAT BOT TYPES
+type ChatMessage = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  createdAt: string;
+};
