@@ -55,3 +55,5 @@ type ChatMessage = {
   content: string;
   createdAt: string;
 };
+
+declare module "react-markdown";

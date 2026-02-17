@@ -26,7 +26,7 @@ const userDB = await getCurrentUser();
       <SidebarInset>
         <main className='flex-1 bg-neutral-800'>
           {children}
-          <KivoChatBot/>
+          <KivoChatBot user={plainUser}/>
 
         </main>
       </SidebarInset>
