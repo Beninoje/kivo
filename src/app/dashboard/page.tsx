@@ -14,12 +14,14 @@ const HomeDashboard = async () => {
   console.log("USER DB:", userDB);
   const plainUser = userDB
     ? {
-        id: userDB?.id.toString(),
+        id: userDB!.id!.toString(),
         firstName: userDB?.firstName,
         lastName: userDB?.lastName,
         email: userDB?.email,
         plans: userDB?.plans || [],
-        
+        calorieLogs: userDB?.calorieLogs || [],
+        weightLogs: userDB?.weightLogs || [],
+        workoutSessions: userDB?.workoutSessions || [],
       }
     : null;
 

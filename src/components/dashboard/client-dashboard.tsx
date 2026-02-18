@@ -7,7 +7,7 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbP
 import { useUser } from '@clerk/nextjs';
 import { currentUser } from '@clerk/nextjs/server';
 import Wrapper from '@/components/global/wrapper';
-import { CalorieBarChart } from '@/components/dashboard/calorie-bar-chart';
+import { CalorieBarChart, WorkoutSessionBarChart } from '@/components/dashboard/calorie-bar-chart';
 import { DataTable } from '@/components/dashboard/data-table';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -18,6 +18,7 @@ import { IconDotsVertical } from '@tabler/icons-react';
 import { getGreetingBasedOnTime, getTodayName, isSameDay } from '@/utils/date';
 import { Dumbbell } from 'lucide-react';
 import { Plan, WorkoutPlan } from '@/constants/types';
+import { CalorieLog, WeightLog, WorkoutSession } from '@/generated/prisma/client';
 
 
 type Props = {
@@ -27,6 +28,9 @@ type Props = {
     lastName: string | null;
     email: string | null;
     plans: Plan[];
+    calorieLogs: CalorieLog[];
+    weightLogs: WeightLog[];
+    workoutSessions: WorkoutSession[];
   } | null;
 };
 
@@ -96,7 +100,7 @@ const ClientDashboard = ({user}:Props) => {
               )}
 
               <Button className="w-fit rounded-lg py-1! px-3" variant="primary"   >
-                <a href={`/dashboard/plan/${selectedPlan?.id}`}>
+                <a href={`/dashboard/plans/${selectedPlan?.id}`}>
                   View Workout
                 </a>
               </Button>
@@ -112,18 +116,18 @@ const ClientDashboard = ({user}:Props) => {
                 <CardTitle className="text-sm">Calories Today</CardTitle>
               </CardHeader>
               <CardContent className="flex justify-center">
-                <ChartPieChart />
+                <ChartPieChart calorieLogs={user?.calorieLogs || []} selectedPlan={selectedPlan}/>
               </CardContent>
             </Card>
 
-            <Card className="bg-neutral-900 w-full">
+            {/* <Card className="bg-neutral-900 w-full">
               <CardHeader>
                 <CardTitle className="text-sm">Macro Breakdown</CardTitle>
               </CardHeader>
               <CardContent>
                 <ChartPieChart />
               </CardContent>
-            </Card>
+            </Card> */}
           </div>
 
           <Card className="bg-neutral-900">
@@ -132,7 +136,7 @@ const ClientDashboard = ({user}:Props) => {
             </CardHeader>
             
               <CardContent className=" p-0">
-                <CalorieBarChart />
+                <WorkoutSessionBarChart workoutSessions={user?.workoutSessions || []} selectedPlan={selectedPlan}/>
               </CardContent>
             
           </Card>

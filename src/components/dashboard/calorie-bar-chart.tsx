@@ -17,50 +17,55 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart"
+import { Plan, WorkoutSession } from "@/generated/prisma/client"
 
 export const description = "A bar chart with a label"
 
-const chartData = [
-  { month: "January", desktop: 186 },
-  { month: "February", desktop: 305 },
-  { month: "March", desktop: 237 },
-  { month: "April", desktop: 73 },
-  { month: "May", desktop: 209 },
-  { month: "June", desktop: 214 },
-]
-
 const chartConfig = {
-  desktop: {
-    label: "Desktop",
+  workouts: {
+    label: "Workouts",
     color: "var(--chart-1)",
   },
 } satisfies ChartConfig
 
-export function CalorieBarChart() {
+export function WorkoutSessionBarChart({ workoutSessions, selectedPlan }: { workoutSessions: WorkoutSession[], selectedPlan: Plan | null }) {
+  const weekdayOrder = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+  const weekData = weekdayOrder.map((day) => ({ day, workouts: 0 }))
+
+  workoutSessions.forEach((session) => {
+    // Only count if the session is associated with the currently selected plan
+    if (selectedPlan && session.planId === selectedPlan.id) {
+      const label = session.completedAt.toLocaleDateString("en-US", { weekday: "short" })
+      const idx = weekdayOrder.indexOf(label)
+      if (idx >= 0) {
+        weekData[idx].workouts += 1
+      }
+    }
+  })
+
   return (
     <Card className="bg-transparent w-full border-0 p-0">
       <CardContent className="p-0">
         <ChartContainer config={chartConfig} className="">
           <BarChart
             accessibilityLayer
-            data={chartData}
+            data={weekData}
             margin={{
               top: 20,
             }}
           >
             <CartesianGrid vertical={false} />
             <XAxis
-              dataKey="month"
+              dataKey="day"
               tickLine={false}
               tickMargin={10}
               axisLine={false}
-              tickFormatter={(value) => value.slice(0, 3)}
             />
             <ChartTooltip
               cursor={false}
               content={<ChartTooltipContent hideLabel />}
             />
-            <Bar dataKey="desktop" fill="var(--color-desktop)" radius={8} barSize={40}>
+            <Bar dataKey="workouts" fill="var(--chart-1)" radius={8} barSize={36} maxBarSize={48}>
               <LabelList
                 position="top"
                 offset={12}
