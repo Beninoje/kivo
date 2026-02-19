@@ -1,6 +1,11 @@
 import { z } from "zod";
 
+const workoutIdRegex = /^(mon|tue|wed|thu|fri)-\d+$/;
+const foodIdRegex = /^(mon|tue|wed|thu|fri)-(bre|lun|din)-\d+$/;
+
+
 const foodSchema = z.object({
+  id: z.string().regex(foodIdRegex),
   name: z.string(),
   quantity: z.number(),
   unit: z.enum(["grams", "ml", "pieces", "cups", "tbsp", "tsp", "scoops"]),
@@ -8,7 +13,7 @@ const foodSchema = z.object({
 
 const mealSchema = z.object({
   name: z.enum(["Breakfast", "Lunch", "Dinner"]),
-  foods: z.array(foodSchema),
+  foods: z.array(foodSchema).min(2),
 });
 
 const dietDaySchema = z.object({
@@ -17,6 +22,7 @@ const dietDaySchema = z.object({
 });
 
 const exerciseSchema  = z.object({
+  id: z.string().regex(workoutIdRegex),
   exercise: z.string(),
   sets: z.number(),
   reps: z.number()

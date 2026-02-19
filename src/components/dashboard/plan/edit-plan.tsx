@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Calendar, ChevronDownIcon, Grip, GripVerticalIcon, Plus, RefreshCcw, Trash } from 'lucide-react'
 import { formatDateLong } from '@/utils/date'
 import { useRouter } from 'next/navigation'
-import { PlanProps, WorkoutPlan } from '@/constants/types'
+import { PlanProps } from '@/constants/types'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd'
@@ -28,12 +28,6 @@ const EditPlanUI = ({plan}: PlanProps) => {
     const [thursdayDraft, setThursdayDraft] = React.useState({ exercise: "", sets: "", reps: "" })
     const [fridayDraft, setFridayDraft] = React.useState({ exercise: "", sets: "", reps: "" })
 
-
-    const [mondayFoodDraft, setMondayFoodDraft] = React.useState({ foodName: "", quantity: "", unit: "grams" })
-    const [tuesdayFoodDraft, setTuesdayFoodDraft] = React.useState({ foodName: "", quantity: "", unit: "grams" })
-    const [wednesdayFoodDraft, setWednesdayFoodDraft] = React.useState({ foodName: "", quantity: "", unit: "grams" })
-    const [thursdayFoodDraft, setThursdayFoodDraft] = React.useState({ foodName: "", quantity: "", unit: "grams" })
-    const [fridayFoodDraft, setFridayFoodDraft] = React.useState({ foodName: "", quantity: "", unit: "grams" })
 
 
 
@@ -363,7 +357,7 @@ const EditPlanUI = ({plan}: PlanProps) => {
             day.day === dayName
                 ? {
                     ...day,
-                    exercises: day.exercises.map(ex =>
+                    exercises: day.exercises.map((ex) =>
                         ex.id === exerciseId ? { ...ex, exercise: nextName } : ex
                     )
                 }
@@ -834,7 +828,7 @@ const EditPlanUI = ({plan}: PlanProps) => {
                                                                 
                                                     </li>
                                                     <li className="w-full flex items-center justify-between gap-2 rounded-lg px-2">
-                                                    <div className="flex flex-1 items-center gap-2">
+                                                    <div className="w-full flex items-center gap-2">
                                                         <Button
                                                             variant="ghost"
                                                             className="cursor-pointer px-2 rounded-sm"
@@ -849,13 +843,13 @@ const EditPlanUI = ({plan}: PlanProps) => {
                                                             className="h-8 w-full px-2 border border-transparent bg-transparent text-xs focus:border-border focus:bg-background focus:ring-0 hover:border-border/50 transition"
                                                         />
                                                     </div>
-                                                    <div className="w-1/4 flex items-center gap-2">
+                                                    <div className=" flex items-center gap-2">
                                                         <Input
                                                             value={draft.quantity}
                                                             onChange={(e) => updateMealDraft(day.day, meal.name, { quantity: e.target.value })}
                                                             placeholder="Qty"
                                                             type="number"
-                                                            className="h-8 w-20 px-2 border border-transparent bg-transparent text-sm focus:border-border focus:bg-background focus:ring-0 hover:border-border/50 transition"
+                                                            className="h-8 w-full px-2 border border-transparent bg-transparent text-sm focus:border-border focus:bg-background focus:ring-0 hover:border-border/50 transition"
                                                         />
                                                         <Select
                                                             value={draft.unit}

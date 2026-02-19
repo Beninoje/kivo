@@ -1,4 +1,13 @@
-export interface WorkoutPlan {
+export interface DietDay {
+    day:string;
+    exercises: {
+        id:string;
+        exercise: string;
+        sets: number;
+        reps: number;
+    }[];
+}
+export interface WorkoutDay {
     day:string;
     exercises: {
         id:string;

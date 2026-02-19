@@ -24,6 +24,7 @@ export async function generateValidatedAIOutput(
 ): Promise<AIOutput> {
 
   let lastBadOutput = "";
+  let currentMessages = [...messages];
 
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
 
@@ -31,7 +32,8 @@ export async function generateValidatedAIOutput(
       model: "openai/gpt-4.1-mini",
       temperature: 0,
       max_tokens: 3500,
-      messages
+      response_format: { type: "json_object" },
+      messages: currentMessages
     });
 
     const raw = completion.choices[0]?.message?.content;
@@ -58,24 +60,31 @@ export async function generateValidatedAIOutput(
         throw new Error("AI output invalid after retries");
       }
 
-      // 🔥 MUCH STRONGER REPAIR PROMPT
-      messages.push({
-        role: "user",
-        content: `
-The JSON you returned is invalid.
-
-Error:
-${error.message}
-
-Invalid JSON:
-${lastBadOutput}
-
-You must fix and return ONLY valid JSON.
-Do not add markdown.
-Do not add explanations.
-Return only corrected JSON.
-`
-      });
+      currentMessages = [
+        ...currentMessages,
+        {
+          role: "user",
+          content: `
+      The JSON you returned is invalid.
+      
+      Validation Error:
+      ${error.message}
+      
+      Invalid JSON:
+      ${lastBadOutput}
+      
+      You MUST:
+      - Include required id fields
+      - Follow id format rules exactly
+      - Include fitnessProfile
+      - Include planName
+      - Include calorieGoal
+      - Return complete schema
+      
+      Return ONLY corrected JSON.
+      `
+        }
+      ]
     }
   }
 
