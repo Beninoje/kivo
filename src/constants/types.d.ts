@@ -7,6 +7,9 @@ export interface DietDay {
         reps: number;
     }[];
 }
+export interface WorkoutPlan{
+  workoutPlan: WorkoutDay[];
+}
 export interface WorkoutDay {
     day:string;
     exercises: {

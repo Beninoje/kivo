@@ -7,7 +7,7 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbP
 import { useUser } from '@clerk/nextjs';
 import { currentUser } from '@clerk/nextjs/server';
 import Wrapper from '@/components/global/wrapper';
-import { CalorieBarChart, WorkoutSessionBarChart } from '@/components/dashboard/calorie-bar-chart';
+import { WorkoutSessionBarChart } from '@/components/dashboard/calorie-bar-chart';
 import { DataTable } from '@/components/dashboard/data-table';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -17,7 +17,7 @@ import { IconDotsVertical } from '@tabler/icons-react';
 
 import { getGreetingBasedOnTime, getTodayName, isSameDay } from '@/utils/date';
 import { Dumbbell } from 'lucide-react';
-import { Plan, WorkoutPlan } from '@/constants/types';
+import { Plan, WorkoutDay, WorkoutPlan } from '@/constants/types';
 import { CalorieLog, WeightLog, WorkoutSession } from '@/generated/prisma/client';
 
 
