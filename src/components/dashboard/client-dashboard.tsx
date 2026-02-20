@@ -17,7 +17,7 @@ import { IconDotsVertical } from '@tabler/icons-react';
 
 import { getGreetingBasedOnTime, getTodayName, isSameDay } from '@/utils/date';
 import { Dumbbell } from 'lucide-react';
-import { Plan, WorkoutDay, WorkoutPlan } from '@/constants/types';
+import { Plan, WorkoutDay } from '@/constants/types';
 import { CalorieLog, WeightLog, WorkoutSession } from '@/generated/prisma/client';
 
 
@@ -39,7 +39,8 @@ const ClientDashboard = ({user}:Props) => {
 
   const todayName = getTodayName()
 
-  const todaysWorkout = selectedPlan?.workoutPlan.find((workout:WorkoutPlan) => workout.day === todayName)
+  const todaysWorkout = selectedPlan?.workoutPlan.find((workout: WorkoutDay) => workout.day === todayName)
+  const greetingName = user?.firstName ?? "there"
 
   return (
         <div className="mx-auto max-w-7xl px-6 pb-10 pt-24 space-y-10">
@@ -48,7 +49,7 @@ const ClientDashboard = ({user}:Props) => {
         <header className="space-y-1 w-full flex justify-between items-center">
           <div className="">
             <h1 className="text-3xl font-semibold">
-              {getGreetingBasedOnTime()}, {user!.firstName} 👋
+              {getGreetingBasedOnTime()}, {greetingName} 👋
             </h1>
             <p className="text-muted-foreground text-sm pt-2">
               Here’s your fitness overview for today

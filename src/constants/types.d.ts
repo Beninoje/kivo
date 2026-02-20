@@ -7,9 +7,7 @@ export interface DietDay {
         reps: number;
     }[];
 }
-export interface WorkoutPlan{
-  workoutPlan: WorkoutDay[];
-}
+export type WorkoutPlan = WorkoutDay[];
 export interface WorkoutDay {
     day:string;
     exercises: {
@@ -54,9 +52,10 @@ export type PlanProps = {
 }
 export type Plan = {
   id: number;
+  userId: string;
   name: string;
   createdAt: Date;
-  workoutPlan: WorkoutPlan[];
+  workoutPlan: WorkoutPlan;
   dietPlan: DietPlan;
 }
 

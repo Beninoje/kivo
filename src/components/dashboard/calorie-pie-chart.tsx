@@ -17,7 +17,8 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart"
-import { CalorieLog, Plan } from "@/generated/prisma/client"
+import { CalorieLog } from "@/generated/prisma/client"
+import { Plan } from "@/constants/types"
 import { isSameDay } from "@/utils/date"
 
 export const description = "A simple pie chart"

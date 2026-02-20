@@ -8,16 +8,19 @@ import React from 'react'
 
 type Props = {}
 
+export const dynamic = "force-dynamic";
+
 const DashboardLayout = async ({children}: {children: React.ReactNode}) => {
   // const user = await currentUser();
 const userDB = await getCurrentUser();
   const plainUser = userDB
     ? {
         id: userDB?.id?.toString() ?? "",
-        firstName: userDB?.firstName,
-        lastName: userDB?.lastName,
-        email: userDB?.email,
+        firstName: userDB?.firstName ?? null,
+        lastName: userDB?.lastName ?? null,
+        email: userDB?.email ?? null,
         plans: userDB?.plans?.map(plan => ({ id: plan.id, name: plan.name })) || [],
+        fitnessProfile: userDB?.fitnessProfile ?? null,
       }
     : null;
   return (

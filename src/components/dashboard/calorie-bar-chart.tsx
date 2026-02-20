@@ -17,7 +17,8 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart"
-import { Plan, WorkoutSession } from "@/generated/prisma/client"
+import { WorkoutSession } from "@/generated/prisma/client"
+import { Plan } from "@/constants/types"
 
 export const description = "A bar chart with a label"
 
