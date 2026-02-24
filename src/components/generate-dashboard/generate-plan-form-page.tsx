@@ -121,45 +121,45 @@ const GenerateFormPlanClient = ({ user }: Props) => {
             <CardContent className="p-6">
             <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Stats */}
-                <div className="grid grid-cols-3 gap-4">
-                <div className="space-y-2">
-                    <Label>Age</Label>
-                    <Input
-                    type="number"
-                    value={form.age}
-                    onChange={(e) => update("age", e.target.value)}
-                    
-                    />
-                    {errors.age && (
-                        <p className="text-xs text-red-500">{errors.age}</p>
-                    )}
-                </div>
+                <div className="grid sm:grid-cols-3 grid-cols-1 gap-4">
+                    <div className="space-y-2">
+                        <Label>Age</Label>
+                        <Input
+                        type="number"
+                        value={form.age}
+                        onChange={(e) => update("age", e.target.value)}
+                        
+                        />
+                        {errors.age && (
+                            <p className="text-xs text-red-500">{errors.age}</p>
+                        )}
+                    </div>
 
-                <div className="space-y-2">
-                    <Label>Height (cm)</Label>
-                    <Input
-                    type="number"
-                    value={form.heightCm}
-                    onChange={(e) => update("heightCm", e.target.value)}
-                    
-                    />
-                    {errors.heightCm && (
-                        <p className="text-xs text-red-500">{errors.heightCm}</p>
-                    )}
-                </div>
+                    <div className="space-y-2">
+                        <Label>Height (cm)</Label>
+                        <Input
+                        type="number"
+                        value={form.heightCm}
+                        onChange={(e) => update("heightCm", e.target.value)}
+                        
+                        />
+                        {errors.heightCm && (
+                            <p className="text-xs text-red-500">{errors.heightCm}</p>
+                        )}
+                    </div>
 
-                <div className="space-y-2">
-                    <Label>Weight (kg)</Label>
-                    <Input
-                    type="number"
-                    value={form.weightKg}
-                    onChange={(e) => update("weightKg", e.target.value)}
-                    
-                    />
-                    {errors.weightKg && (
-                        <p className="text-xs text-red-500">{errors.weightKg}</p>
-                    )}
-                </div>
+                    <div className="space-y-2">
+                        <Label>Weight (kg)</Label>
+                        <Input
+                        type="number"
+                        value={form.weightKg}
+                        onChange={(e) => update("weightKg", e.target.value)}
+                        
+                        />
+                        {errors.weightKg && (
+                            <p className="text-xs text-red-500">{errors.weightKg}</p>
+                        )}
+                    </div>
                 </div>
 
                 {/* Target weight */}
@@ -177,7 +177,7 @@ const GenerateFormPlanClient = ({ user }: Props) => {
                 </div>
 
                 {/* Selects */}
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid sm:grid-cols-2 grid-cols-1 gap-4">
                 <div className="space-y-2">
                     <Label>Activity Level</Label>
                     <Select onValueChange={(v) => update("activityLevel", v)}>
@@ -215,7 +215,7 @@ const GenerateFormPlanClient = ({ user }: Props) => {
                 </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid sm:grid-cols-2 grid-cols-1 gap-4">
                 <div className="space-y-2">
                     <Label>Primary Goal</Label>
                     <Select onValueChange={(v) => update("primaryGoal", v)}>

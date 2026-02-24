@@ -349,7 +349,7 @@ const ProgressClient = ({user}: Props) => {
         <p className="text-sm text-muted-foreground">Track workouts, weight, and nutrition over time.</p>
       </header>
 
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <section className="grid md:grid-cols-3 grid-cols-1 gap-4">
         <Card className='relative overflow-hidden
   bg-linear-to-br from-zinc-900 via-zinc-800 to-zinc-900
   border border-zinc-700/50
@@ -676,31 +676,34 @@ const ProgressClient = ({user}: Props) => {
                             const end = addDays(start, 6); // Sunday
                             const session = completedWorkoutSessions.find((session: WorkoutSession) => session.exerciseId === exercise.id && isWithinInterval(new Date(session.completedAt), { start, end }) && plan.id === session.planId)
                             return (
-                              <div key={key} className="flex items-center gap-3 rounded-md border border-border/50 p-2 text-sm">
-                                <Checkbox
-                                  checked={session ? true : completedExercises[key] ?? false}
-                                  onCheckedChange={() => {
-                                    if (session) {
-                                      toast.error("Exercise already completed");
-                                      return;
-                                    }
-                                    setCompletedExercises((prev) => ({
-                                      ...prev,
-                                      [key]: !(prev[key] ?? false)
-                                    }))
-                                  }}
-                                  className="h-4 w-4"
-                                  id={key}
-                                />
-                                <div className="flex-1">
-                                  <label htmlFor={key} className="font-medium cursor-pointer">
-                                    {exercise.exercise}
-                                  </label>
-                                  <div className="text-xs text-muted-foreground">
-                                    {exercise.sets} sets • {exercise.reps} reps
-                                  </div>
-                                </div>
+                              <div key={key} className="flex md:flex-row flex-col items-start md:items-center justify-between rounded-md border border-border/50 p-2 text-sm">
                                 <div className="flex items-center gap-2">
+                                  <Checkbox
+                                    checked={session ? true : completedExercises[key] ?? false}
+                                    onCheckedChange={() => {
+                                      if (session) {
+                                        toast.error("Exercise already completed");
+                                        return;
+                                      }
+                                      setCompletedExercises((prev) => ({
+                                        ...prev,
+                                        [key]: !(prev[key] ?? false)
+                                      }))
+                                    }}
+                                    className="h-4 w-4"
+                                    id={key}
+                                  />
+                                  <div className="flex-1">
+                                    <label htmlFor={key} className="font-medium cursor-pointer">
+                                      {exercise.exercise}
+                                    </label>
+                                    <div className="text-xs text-muted-foreground">
+                                      {exercise.sets} sets • {exercise.reps} reps
+                                    </div>
+                                  </div>
+
+                                </div>
+                                <div className="flex items-center gap-2 mt-2 md:mt-0">
                                   <Select
                                     value={session?.perceivedEffort ? String(session.perceivedEffort) : (workoutEffort[key] ?? "")}
                                     onValueChange={(value) => {

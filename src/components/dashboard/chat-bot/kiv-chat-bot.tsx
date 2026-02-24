@@ -105,7 +105,7 @@ const KivoChatBot = ({user}: {user: Props}) => {
   return (
     <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end justify-end">
       <div
-        className={`mb-3 w-80 overflow-hidden rounded-xl border border-border/60 bg-background shadow-xl transition-all duration-300 ease-out flex flex-col justify-between ${
+        className={`mb-3 w-full sm:w-80 overflow-hidden rounded-xl border border-border/60 bg-background shadow-xl transition-all duration-300 ease-out flex flex-col justify-between ${
           isOpen ? "min-h-[450px] opacity-100 scale-100" : "max-h-0 opacity-0 scale-95 pointer-events-none"
         }`}
       >

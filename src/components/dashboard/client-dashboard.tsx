@@ -46,7 +46,7 @@ const ClientDashboard = ({user}:Props) => {
         <div className="mx-auto max-w-7xl px-6 pb-10 pt-24 space-y-10">
 
         {/* ===== Header ===== */}
-        <header className="space-y-1 w-full flex justify-between items-center">
+        <header className="space-y-1 w-full flex flex-col  sm:flex-row items-start justify-center sm:justify-between sm:items-center">
           <div className="">
             <h1 className="text-3xl font-semibold">
               {getGreetingBasedOnTime()}, {greetingName} 👋
@@ -55,7 +55,7 @@ const ClientDashboard = ({user}:Props) => {
               Here’s your fitness overview for today
             </p>
           </div>
-          <div className="">
+          <div className="sm:mt-0 mt-4">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                <Button variant="outline" className="rounded-md">
@@ -120,15 +120,6 @@ const ClientDashboard = ({user}:Props) => {
                 <ChartPieChart calorieLogs={user?.calorieLogs || []} selectedPlan={selectedPlan}/>
               </CardContent>
             </Card>
-
-            {/* <Card className="bg-neutral-900 w-full">
-              <CardHeader>
-                <CardTitle className="text-sm">Macro Breakdown</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ChartPieChart />
-              </CardContent>
-            </Card> */}
           </div>
 
           <Card className="bg-neutral-900">

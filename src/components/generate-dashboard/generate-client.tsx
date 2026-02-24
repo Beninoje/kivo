@@ -364,10 +364,9 @@ completionPhraseDetectedRef.current = false;
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [conversation]);
 
-  /* ---------------- UI ---------------- */
 
   return (
-    <div className="flex h-full justify-center items-center mx-auto max-w-7xl px-6 space-y-10">
+    <div className="flex h-screen justify-center items-center mx-auto max-w-7xl px-6 space-y-10">
       <div className="flex flex-col gap-3">
         <header className='w-full text-center'>
           <h1 className='text-3xl font-semibold'>Generate Your <span className='text-blue-500 uppercase'>Fitness Program</span></h1>
@@ -376,8 +375,8 @@ completionPhraseDetectedRef.current = false;
         <div className="flex flex-col lg:flex-row items-center justify-center gap-4 pt-4 ">
           <div className="flex flex-col items-center justify-evenly bg-zinc-700 p-6 rounded-lg border border-zinc-600 lg:w-80 w-full h-full lg:h-72">
             <div className="flex flex-col items-center mb-4">
-              <div className="bg-blue-500 flex items-center justify-center rounded-full w-20 h-20">
-                <Bot className='w-10 h-10 text-white'/>
+              <div className="bg-blue-500 flex items-center justify-center rounded-full sm:w-20 sm:h-20 w-14 h-14">
+                <Bot className='sm:w-10 sm:h-10 w-8 h-8 text-white'/>
               </div>
                 <h2 className="text-lg font-medium ">Kivo AI</h2>
                 <p className="text-xs text-muted-foreground">Fitness & Diet Coach</p>
@@ -391,7 +390,7 @@ completionPhraseDetectedRef.current = false;
           </div>
           <div className="flex flex-col items-center justify-evenly bg-zinc-700 p-6 rounded-lg border border-zinc-600 lg:w-80 w-full h-full lg:h-72">
             <div className="flex flex-col items-center mb-4">
-              <div className="bg-blue-500 text-2xl flex items-center justify-center rounded-full w-20 h-20">
+              <div className="bg-blue-500 text-xl sm:text-2xl flex items-center justify-center rounded-full sm:w-20 sm:h-20 w-14 h-14">
                 {user?.firstName?.[0]}{user?.lastName?.[0]}
               </div>
                 <h2 className="text-lg font-medium ">You</h2>

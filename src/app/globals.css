@@ -10,7 +10,7 @@
 }
 
 @theme inline {
-  --color-background: var(--background);
+  --color-background: var(--color-neutral-800);
   --color-foreground: var(--foreground);
   --font-base: var(--font-base);
   --font-heading: var(--font-heading);

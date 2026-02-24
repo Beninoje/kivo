@@ -1,6 +1,6 @@
 import { getCurrentUser } from '@/actions/me'
 import KivoChatBot from '@/components/dashboard/chat-bot/kiv-chat-bot'
-import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
+import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
 import { AppSidebar } from '@/components/ui/sidebar/app-sidebar'
 import { useUser } from '@clerk/nextjs'
 import { currentUser } from '@clerk/nextjs/server'
@@ -28,6 +28,10 @@ const userDB = await getCurrentUser();
       <AppSidebar user={plainUser}/>
       <SidebarInset>
         <main className='flex-1 bg-neutral-800'>
+          <div className="sticky top-0 z-40 flex items-center gap-2 border-b border-border/60 bg-neutral-800/80 px-4 py-3 backdrop-blur md:hidden">
+            <SidebarTrigger />
+            <span className="text-sm font-medium">Menu</span>
+          </div>
           {children}
           <KivoChatBot user={plainUser}/>
 

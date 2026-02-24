@@ -12,16 +12,16 @@ import { PlanProps } from '@/constants/types'
 export const PlanIdUI = ({plan}: PlanProps) => {
   const router = useRouter();
   return (
-    <div className='h-full mx-auto max-w-7xl px-6 space-y-10'>
+    <div className='h-screen mx-auto max-w-7xl px-6 space-y-10 pb-4'>
       <div className="pt-10">
         <header className='w-full '>
-          <nav className="flex justify-between items-center border-b pb-4">
+          <nav className="flex sm:flex-row flex-col justify-between items-start sm:items-center border-b pb-4">
             <div className="text-left">
-              <h1 className='text-3xl font-semibold'>Plan: {plan?.name}</h1>
-              <p className='text-muted-foreground text-sm'>Created at: {formatDateLong(plan.createdAt)}</p>
+              <h1 className='text-2xl sm:text-3xl font-semibold'>Plan: {plan?.name}</h1>
+              <p className='text-muted-foreground text-xs sm:text-sm'>Created at: {formatDateLong(plan.createdAt)}</p>
 
             </div>
-            <div className="">
+            <div className="sm:mt-0 mt-4">
               <Button variant="outline" size="sm" className='rounded-md' onClick={() => router.push(`/dashboard/plans/${plan.id}/edit`)}>Edit Plan</Button>
             </div>
           </nav>
@@ -53,17 +53,17 @@ export const PlanIdUI = ({plan}: PlanProps) => {
                         <CollapsibleContent className=" ">
                             <ul className='flex flex-col gap-2 mt-4'>
                                 {plan.exercises.map((exercise) => (
-                                    <li className="flex justify-between items-center border rounded-lg py-2 px-4 text-sm">
+                                    <li className="flex justify-between sm:flex-row flex-col items-start sm:items-center border rounded-lg py-2 px-4 text-sm">
                                         <div className=''>
                                         {exercise.exercise}
                                         </div>
-                                        <div className="flex items-center gap-2">
-                                        <div className="text-xs rounded-md py-1 px-2 text-blue-200 bg-blue-800">
-                                            {exercise.sets} SETS
-                                        </div>
-                                        <div className="text-xs rounded-md py-1 px-2 text-blue-50 bg-blue-500">
-                                            {exercise.reps} REPS
-                                        </div>
+                                        <div className="flex items-center gap-2 sm:justify-end justify-start pt-2 sm:pt-0">
+                                          <div className="text-xs rounded-md py-1 px-2 text-blue-200 bg-blue-800">
+                                              {exercise.sets} SETS
+                                          </div>
+                                          <div className="text-xs rounded-md py-1 px-2 text-blue-50 bg-blue-500">
+                                              {exercise.reps} REPS
+                                          </div>
                                         </div>
                                     </li>
                                 ))}

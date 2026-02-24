@@ -551,7 +551,7 @@ const EditPlanUI = ({plan}: PlanProps) => {
 
 
   return (
-     <div className='h-full mx-auto max-w-7xl px-6 space-y-10'>
+     <div className='h-full mx-auto max-w-7xl px-6 space-y-10 pb-10'>
       <div className="pt-10">
         <header className='w-full text-left'>
           <h1 className='text-3xl font-semibold'>Plan: {plan.name}</h1>
@@ -598,23 +598,26 @@ const EditPlanUI = ({plan}: PlanProps) => {
                                                         ref={provided.innerRef}
                                                         {...provided.draggableProps}
                                                         style={{ ...provided.draggableProps.style }}
-                                                        className="flex items-center justify-between gap-2 rounded-lg transition group px-2"
+                                                        className="flex  items-center md:flex-row flex-col justify-between gap-2 rounded-lg transition group px-2"
                                                     >
-                                                        <div {...provided.dragHandleProps} className="cursor-grab px-2">
-                                                            <GripVerticalIcon className="w-4 h-4" />
+                                                        <div className="flex items-center w-full">
+                                                            <div {...provided.dragHandleProps} className="cursor-grab px-2">
+                                                                <GripVerticalIcon className="w-4 h-4" />
+                                                            </div>
+                                                            <div className="flex flex-1 justify-between items-center px-4 py-2 text-sm rounded-lg transition group-hover:bg-accent/30">
+                                                                <Input
+                                                                    value={exercise.exercise}
+                                                                    onFocus={() => {
+                                                                        originalExerciseNamesRef.current[exercise.id] = exercise.exercise
+                                                                    }}
+                                                                    onChange={(e) => updateExerciseNameInDay(day.day, exercise.id, e.target.value)}
+                                                                    onBlur={(e) => saveExerciseName(day.day, exercise.id, e.target.value)}
+                                                                    className="h-8 w-full md:w-3/4 px-2 border border-transparent bg-transparent text-sm focus:border-border focus:bg-background focus:ring-0 hover:border-border/50 transition"
+                                                                />
+                                                            </div>
+
                                                         </div>
-                                                        <div className="flex flex-1 justify-between items-center px-4 py-2 text-sm rounded-lg transition group-hover:bg-accent/30">
-                                                            <Input
-                                                                value={exercise.exercise}
-                                                                onFocus={() => {
-                                                                    originalExerciseNamesRef.current[exercise.id] = exercise.exercise
-                                                                }}
-                                                                onChange={(e) => updateExerciseNameInDay(day.day, exercise.id, e.target.value)}
-                                                                onBlur={(e) => saveExerciseName(day.day, exercise.id, e.target.value)}
-                                                                className="h-8 w-3/4 px-2 border border-transparent bg-transparent text-sm focus:border-border focus:bg-background focus:ring-0 hover:border-border/50 transition"
-                                                            />
-                                                        </div>
-                                                        <div className="flex items-center justify-end gap-2 w-1/4">
+                                                        <div className="flex items-center justify-end gap-2 md:w-1/4 w-full">
                                                             <div className="flex items-center gap-1 rounded-md bg-blue-800/70 px-2 py-1">
                                                             <Input
                                                                 value={String(exercise.sets)}
@@ -654,46 +657,52 @@ const EditPlanUI = ({plan}: PlanProps) => {
                                             </Draggable>
                                         ))}
                                 {provided.placeholder}
-                                    <li className="flex items-center justify-between gap-2 rounded-lg transition group px-2">
-                                        <Button variant="ghost" className="cursor-pointer px-2 rounded-sm" onClick={() => addExerciseToDay(day.day)}>
-                                            <Plus className="w-4 h-4" />
-                                        </Button>
-                                        <div className="flex flex-1 justify-between items-center px-4 py-2 text-sm rounded-lg transition group-hover:bg-accent/30">
-                                            <Input
-                                                value={draft.exercise}
-                                                onChange={(e) => setDraft(day.day, { ...draft, exercise: e.target.value })}
-                                                placeholder="Add Exercise"
-                                                onMouseDown={(e) => e.stopPropagation()}
-                                                onTouchStart={(e) => e.stopPropagation()}
-                                                className="h-8 w-3/4 px-2 border border-transparent bg-transparent text-sm focus:border-border focus:bg-background focus:ring-0 hover:border-border/50 transition"
-                                            />
-                                        </div>
-                                        <div className="flex items-center justify-end gap-2 w-1/4">
-                                            <div className="flex items-center gap-1 rounded-md bg-blue-800/70 px-2 py-1">
-                                                <Input
-                                                    value={draft.sets}
-                                                    onChange={(e) => setDraft(day.day, { ...draft, sets: e.target.value })}
-                                                    type="number"
-                                                    placeholder='0'
-                                                    className="w-11 h-8 bg-transparent border-0 text-xs text-blue-100 text-right focus:ring-0"
-                                                />
-                                                <span className="text-xs text-blue-200">SETS</span>
-                                            </div>
-                                            <div className="flex items-center gap-1 rounded-md bg-blue-500/80 px-2 py-1">
-                                                <Input
-                                                    value={draft.reps}
-                                                    onChange={(e) => setDraft(day.day, { ...draft, reps: e.target.value })}
-                                                    placeholder='0'
-                                                    type="number"
-                                                    className="w-11 h-8 bg-transparent border-0 text-xs text-blue-50 text-right focus:ring-0"
-                                                />
-                                                <span className="text-xs text-blue-100">REPS</span>
-                                            </div>
-                                        </div>
-                                        <div className="">
-                                            <Button className='px-2 rounded-sm' variant="outline" onClick={() => setDraft(day.day, { exercise: "", sets: "", reps: "" })}>
-                                                <RefreshCcw className='w-4 h-4 text-white'/>
+                                    <li className="flex items-center md:flex-row flex-col justify-between gap-2 rounded-lg transition group px-2">
+                                        <div className="flex items-center w-full">
+                                            <Button variant="ghost" className="cursor-pointer px-2 rounded-sm" onClick={() => addExerciseToDay(day.day)}>
+                                                <Plus className="w-4 h-4" />
                                             </Button>
+                                            <div className="flex flex-1 justify-between items-center px-4 py-2 text-sm rounded-lg transition group-hover:bg-accent/30">
+                                                <Input
+                                                    value={draft.exercise}
+                                                    onChange={(e) => setDraft(day.day, { ...draft, exercise: e.target.value })}
+                                                    placeholder="Add Exercise"
+                                                    onMouseDown={(e) => e.stopPropagation()}
+                                                    onTouchStart={(e) => e.stopPropagation()}
+                                                    className="h-8 w-full md:w-3/4 px-2 border border-transparent bg-transparent text-sm focus:border-border focus:bg-background focus:ring-0 hover:border-border/50 transition"
+                                                />
+                                            </div>
+                                            
+                                        </div>
+                                        <div className="flex items-center gap-2 justify-end md:w-1/4 w-full">
+
+                                            <div className="flex items-center  gap-2 ">
+                                                <div className="flex items-center gap-1 rounded-md bg-blue-800/70 px-2 py-1">
+                                                    <Input
+                                                        value={draft.sets}
+                                                        onChange={(e) => setDraft(day.day, { ...draft, sets: e.target.value })}
+                                                        type="number"
+                                                        placeholder='0'
+                                                        className="w-11 h-8 bg-transparent border-0 text-xs text-blue-100 text-right focus:ring-0"
+                                                    />
+                                                    <span className="text-xs text-blue-200">SETS</span>
+                                                </div>
+                                                <div className="flex items-center gap-1 rounded-md bg-blue-500/80 px-2 py-1">
+                                                    <Input
+                                                        value={draft.reps}
+                                                        onChange={(e) => setDraft(day.day, { ...draft, reps: e.target.value })}
+                                                        placeholder='0'
+                                                        type="number"
+                                                        className="w-11 h-8 bg-transparent border-0 text-xs text-blue-50 text-right focus:ring-0"
+                                                    />
+                                                    <span className="text-xs text-blue-100">REPS</span>
+                                                </div>
+                                            </div>
+                                            <div className="">
+                                                <Button className='px-2 rounded-sm' variant="outline" onClick={() => setDraft(day.day, { exercise: "", sets: "", reps: "" })}>
+                                                    <RefreshCcw className='w-4 h-4 text-white'/>
+                                                </Button>
+                                            </div>
                                         </div>
                                     </li>
 
@@ -759,23 +768,26 @@ const EditPlanUI = ({plan}: PlanProps) => {
                                                                                                     ref={provided.innerRef}
                                                                                                     {...provided.draggableProps}
                                                                                                     style={{ ...provided.draggableProps.style }}
-                                                                                                    className="flex items-center gap-2 rounded-lg px-2"
+                                                                                                    className="flex items-center md:flex-row flex-col justify-between gap-2 rounded-lg px-2"
                                                                                                 >
-                                                                                                    <div {...provided.dragHandleProps} className="cursor-grab px-2">
-                                                                                                        <GripVerticalIcon className="w-4 h-4" />
-                                                                                                    </div>
-                                                                                                    
-                                                                                                    <Input
-                                                                                                        value={food.name}
-                                                                                                        onChange={(e) =>
-                                                                                                            updateFoodField(day.day, index, foodIndex, { name: e.target.value })
+                                                                                                    <div className="flex items-center gap-2 w-full">
+                                                                                                        <div {...provided.dragHandleProps} className="cursor-grab px-2">
+                                                                                                            <GripVerticalIcon className="w-4 h-4" />
+                                                                                                        </div>
+                                                                                                        
+                                                                                                        <Input
+                                                                                                            value={food.name}
+                                                                                                            onChange={(e) =>
+                                                                                                                updateFoodField(day.day, index, foodIndex, { name: e.target.value })
+                                                                                                            }
+                                                                                                        onBlur={() =>
+                                                                                                            saveFoodField(day.day, index, foodIndex, food)
                                                                                                         }
-                                                                                                    onBlur={() =>
-                                                                                                        saveFoodField(day.day, index, foodIndex, food)
-                                                                                                    }
-                                                                                                        placeholder="Food name"
-                                                                                                        className="h-8 w-full px-2 border border-transparent bg-transparent text-xs focus:border-border focus:bg-background focus:ring-0 hover:border-border/50 transition"
-                                                                                                    />
+                                                                                                            placeholder="Food name"
+                                                                                                            className="h-8 w-full px-2 border border-transparent bg-transparent text-xs focus:border-border focus:bg-background focus:ring-0 hover:border-border/50 transition"
+                                                                                                        />
+
+                                                                                                    </div>
                                                                                                     <div className="flex items-center gap-2">
                                                                                                         <Input
                                                                                                             value={String(food.quantity)}
@@ -827,61 +839,61 @@ const EditPlanUI = ({plan}: PlanProps) => {
                                                                 </div>
                                                                 
                                                     </li>
-                                                    <li className="w-full flex items-center justify-between gap-2 rounded-lg px-2">
-                                                    <div className="w-full flex items-center gap-2">
-                                                        <Button
-                                                            variant="ghost"
-                                                            className="cursor-pointer px-2 rounded-sm"
-                                                            onClick={() => addMealToDay(day.day, meal.name )}
-                                                        >
-                                                            <Plus className="w-4 h-4" />
-                                                        </Button>
-                                                        <Input
-                                                            value={draft.mealName}
-                                                            onChange={(e) => updateMealDraft(day.day, meal.name, { mealName: e.target.value })}
-                                                            placeholder="Food name"
-                                                            className="h-8 w-full px-2 border border-transparent bg-transparent text-xs focus:border-border focus:bg-background focus:ring-0 hover:border-border/50 transition"
-                                                        />
-                                                    </div>
-                                                    <div className=" flex items-center gap-2">
-                                                        <Input
-                                                            value={draft.quantity}
-                                                            onChange={(e) => updateMealDraft(day.day, meal.name, { quantity: e.target.value })}
-                                                            placeholder="Qty"
-                                                            type="number"
-                                                            className="h-8 w-full px-2 border border-transparent bg-transparent text-sm focus:border-border focus:bg-background focus:ring-0 hover:border-border/50 transition"
-                                                        />
-                                                        <Select
-                                                            value={draft.unit}
-                                                            onValueChange={(value) => updateMealDraft(day.day, meal.name, { unit: value })}
-                                                        >
-                                                            <SelectTrigger className="h-8 w-28">
-                                                                <SelectValue placeholder="Unit" />
-                                                            </SelectTrigger>
-                                                            <SelectContent>
-                                                                {unitOptions.map((unit) => (
-                                                                    <SelectItem key={unit} value={unit}>
-                                                                        {unit}
-                                                                    </SelectItem>
-                                                                ))}
-                                                            </SelectContent>
-                                                        </Select>
-                                                        <div className="">
+                                                    <li className="w-full flex items-center md:flex-row flex-col justify-between gap-2 rounded-lg px-2">
+                                                        <div className="w-full flex items-center gap-2">
                                                             <Button
-                                                                className='px-2 rounded-sm'
-                                                                variant="outline"
-                                                                onClick={() =>
-                                                                    updateMealDraft(day.day, meal.name, {
-                                                                        mealName: "",
-                                                                        quantity: "",
-                                                                        unit: "grams"
-                                                                    })
-                                                                }
+                                                                variant="ghost"
+                                                                className="cursor-pointer px-2 rounded-sm"
+                                                                onClick={() => addMealToDay(day.day, meal.name )}
                                                             >
-                                                                <RefreshCcw className='w-4 h-4 text-white'/>
+                                                                <Plus className="w-4 h-4" />
                                                             </Button>
+                                                            <Input
+                                                                value={draft.mealName}
+                                                                onChange={(e) => updateMealDraft(day.day, meal.name, { mealName: e.target.value })}
+                                                                placeholder="Food name"
+                                                                className="h-8 w-full px-2 border border-transparent bg-transparent text-xs focus:border-border focus:bg-background focus:ring-0 hover:border-border/50 transition"
+                                                            />
                                                         </div>
-                                                    </div>
+                                                        <div className=" flex items-center  gap-2 justify-end ">
+                                                            <Input
+                                                                value={draft.quantity}
+                                                                onChange={(e) => updateMealDraft(day.day, meal.name, { quantity: e.target.value })}
+                                                                placeholder="Qty"
+                                                                type="number"
+                                                                className="h-8 w-full md:w-20 px-2 border border-transparent bg-transparent text-sm focus:border-border focus:bg-background focus:ring-0 hover:border-border/50 transition"
+                                                            />
+                                                            <Select
+                                                                value={draft.unit}
+                                                                onValueChange={(value) => updateMealDraft(day.day, meal.name, { unit: value })}
+                                                            >
+                                                                <SelectTrigger className="h-8 w-28">
+                                                                    <SelectValue placeholder="Unit" />
+                                                                </SelectTrigger>
+                                                                <SelectContent>
+                                                                    {unitOptions.map((unit) => (
+                                                                        <SelectItem key={unit} value={unit}>
+                                                                            {unit}
+                                                                        </SelectItem>
+                                                                    ))}
+                                                                </SelectContent>
+                                                            </Select>
+                                                            <div className="">
+                                                                <Button
+                                                                    className='px-2 rounded-sm'
+                                                                    variant="outline"
+                                                                    onClick={() =>
+                                                                        updateMealDraft(day.day, meal.name, {
+                                                                            mealName: "",
+                                                                            quantity: "",
+                                                                            unit: "grams"
+                                                                        })
+                                                                    }
+                                                                >
+                                                                    <RefreshCcw className='w-4 h-4 text-white'/>
+                                                                </Button>
+                                                            </div>
+                                                        </div>
                                                 </li>
                                                     </>
                                                 )})}
