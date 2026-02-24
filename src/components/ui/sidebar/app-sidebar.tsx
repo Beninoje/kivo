@@ -34,48 +34,6 @@ import Image from "next/image"
 import { useUser } from "@clerk/nextjs"
 import useSWR from "swr"
 
-// This is sample data.
-const data = {
-  navMain: [
-    {
-      title: "My Plans",
-      url: "#",
-      icon: Dumbbell,
-      isActive: true,
-      items: [
-        {
-          title: "Fat Loss Plan",
-          url: "#",
-        },
-        {
-          title: "Pull Plan",
-          url: "#",
-        },
-        {
-          title: "Legs Plan",
-          url: "#",
-        },
-      ],
-    },
-  ],
-  projects: [
-    {
-      name: "Design Engineering",
-      url: "#",
-      icon: Frame,
-    },
-    {
-      name: "Sales & Marketing",
-      url: "#",
-      icon: PieChart,
-    },
-    {
-      name: "Travel",
-      url: "#",
-      icon: Map,
-    },
-  ],
-}
 type Props = {
   id: string;
   firstName: string | null;

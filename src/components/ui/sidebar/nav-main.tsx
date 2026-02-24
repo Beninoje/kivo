@@ -60,8 +60,8 @@ type NavMainProps = {
 }
 
 export function NavMain({ plans }: NavMainProps) {
-  const { isMobile } = useSidebar()
-
+  const { isMobile,open } = useSidebar()
+  console.log("OPEN:", open);
   const {
     submitEdit, 
     confirmDelete, 
@@ -70,8 +70,6 @@ export function NavMain({ plans }: NavMainProps) {
     setEditOpen, 
     setSelectedPlan,
     deleteOpen, 
-    openDelete, 
-    openEdit, 
     editOpen, 
     isLoading
   } = usePlanActions();
@@ -82,25 +80,15 @@ export function NavMain({ plans }: NavMainProps) {
   }
 }, [plans, selectedPlan, setSelectedPlan])
   const pathname = usePathname();
-  const homeClasses = getNavItemClasses("/dashboard",pathname);
-  const voiceClasses = getNavItemClasses(
-  "/dashboard/generate/voice",
-  pathname
-)
+  const homeClasses = getNavItemClasses("/dashboard", pathname);
+  const voiceClasses = getNavItemClasses("/dashboard/generate/voice", pathname);
 
-const formClasses = getNavItemClasses(
-  "/dashboard/generate/form",
-  pathname
-)
+  const formClasses = getNavItemClasses("/dashboard/generate/form", pathname);
 
-const progressClasses = getNavItemClasses(
-  "/dashboard/progress",
-  pathname
-)
+  const progressClasses = getNavItemClasses("/dashboard/progress", pathname);
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Main</SidebarGroupLabel>
-
       <SidebarMenu>
         <SidebarMenuItem>
           <a href="/dashboard">
@@ -119,10 +107,10 @@ const progressClasses = getNavItemClasses(
           <SidebarMenuItem>
             <CollapsibleTrigger className="w-full" >
               <SidebarMenuButton className="px-2!">
-                <Dumbbell />
-                <span className="flex-1 text-left">
-                  Workout Plans
-                </span>
+                  <Dumbbell />
+                  <span className="flex-1 text-left">
+                    Workout Plans
+                  </span>
                 <ChevronDown className="ml-auto"/>
               </SidebarMenuButton>
             </CollapsibleTrigger>
@@ -198,103 +186,103 @@ const progressClasses = getNavItemClasses(
       </SidebarMenu>
 
       <SidebarGroupLabel>Create</SidebarGroupLabel>
-      <SidebarMenu>
-        <SidebarMenuItem >
-          <a href="/dashboard/generate/voice">
-            <SidebarMenuButton className={`${voiceClasses.button} cursor-pointer`}>
-              <Mic className={voiceClasses.icon}/>
-              <span className={voiceClasses.text}>Quick Voice Plan</span>
-            </SidebarMenuButton>
-          </a>
-        </SidebarMenuItem>
-         <SidebarMenuItem >
-          <a href="/dashboard/generate/form">
-            <SidebarMenuButton className={`${formClasses.button} cursor-pointer`}>
-              <ClipboardList className={formClasses.icon}/>
-              <span className={formClasses.text}>Custom Form Plan</span>
-            </SidebarMenuButton>
-          </a>
-        </SidebarMenuItem>
-      </SidebarMenu>
+        <SidebarMenu>
+          <SidebarMenuItem >
+            <a href="/dashboard/generate/voice">
+              <SidebarMenuButton className={`${voiceClasses.button} cursor-pointer `}>
+                <Mic className={`${voiceClasses.icon}`}/>
+                <span className={`${voiceClasses.text}`}>Quick Voice Plan</span>
+              </SidebarMenuButton>
+            </a>
+          </SidebarMenuItem>
+          <SidebarMenuItem >
+            <a href="/dashboard/generate/form">
+              <SidebarMenuButton className={`${formClasses.button} cursor-pointer `}>
+                <ClipboardList className={formClasses.icon}/>
+                <span className={formClasses.text}>Custom Form Plan</span>
+              </SidebarMenuButton>
+            </a>
+          </SidebarMenuItem>
+        </SidebarMenu>
 
-      <SidebarGroupLabel>Track</SidebarGroupLabel>
-      <SidebarMenu>
-        <SidebarMenuItem>
-          <a href="/dashboard/progress">
-            <SidebarMenuButton className={`${progressClasses.button} cursor-pointer`}>
-              <ChartLine className={progressClasses.icon}/>
-              <span className={progressClasses.text}>Progress</span>
-            </SidebarMenuButton>
-          </a>
-        </SidebarMenuItem>
-      </SidebarMenu>
+        <SidebarGroupLabel>Track</SidebarGroupLabel>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <a href="/dashboard/progress">
+              <SidebarMenuButton className={`${progressClasses.button} cursor-pointer`}>
+                <ChartLine className={progressClasses.icon}/>
+                <span className={progressClasses.text}>Progress</span>
+              </SidebarMenuButton>
+            </a>
+          </SidebarMenuItem>
+        </SidebarMenu>
 
-      {/* EDIT DIALOG */}
-      <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Edit Plan</DialogTitle>
-            <DialogDescription>
-              Update{" "}
-              <span className="font-medium">{selectedPlan?.name}</span>
-            </DialogDescription>
-          </DialogHeader>
+        {/* EDIT DIALOG */}
+        <Dialog open={editOpen} onOpenChange={setEditOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Edit Plan</DialogTitle>
+              <DialogDescription>
+                Update{" "}
+                <span className="font-medium">{selectedPlan?.name}</span>
+              </DialogDescription>
+            </DialogHeader>
 
-          <Input
-            value={selectedPlan?.name ?? ""}
-            onChange={(e) =>
-              setSelectedPlan((p) =>
-                p ? { ...p, name: e.target.value } : p
-              )
-            }
-            required
-          />
+            <Input
+              value={selectedPlan?.name ?? ""}
+              onChange={(e) =>
+                setSelectedPlan((p) =>
+                  p ? { ...p, name: e.target.value } : p
+                )
+              }
+              required
+            />
 
-          <DialogFooter>
-            <Button variant="outline" className="rounded-lg" onClick={() => setEditOpen(false)}>
-              Cancel
-            </Button>
-            <Button 
-              onClick={() => submitEdit(selectedPlan?.name ?? "")} 
-              variant="primary" 
-              className="rounded-lg"
-              disabled={isLoading}
-            >
-              {isLoading ? "Saving..." : "Save"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+            <DialogFooter>
+              <Button variant="outline" className="rounded-lg" onClick={() => setEditOpen(false)}>
+                Cancel
+              </Button>
+              <Button 
+                onClick={() => submitEdit(selectedPlan?.name ?? "")} 
+                variant="primary" 
+                className="rounded-lg"
+                disabled={isLoading}
+              >
+                {isLoading ? "Saving..." : "Save"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
-      {/* DELETE DIALOG */}
-      <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="text-red-500">
-              Delete Plan
-            </DialogTitle>
-            <DialogDescription>
-              Delete{" "}
-              <span className="font-medium">{selectedPlan?.name}</span>?  
-              This cannot be undone.
-            </DialogDescription>
-          </DialogHeader>
+        {/* DELETE DIALOG */}
+        <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle className="text-red-500">
+                Delete Plan
+              </DialogTitle>
+              <DialogDescription>
+                Delete{" "}
+                <span className="font-medium">{selectedPlan?.name}</span>?  
+                This cannot be undone.
+              </DialogDescription>
+            </DialogHeader>
 
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteOpen(false)} className="rounded-lg">
-              Cancel
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={confirmDelete}
-              disabled={isLoading}
-              className="rounded-lg"
-            >
-              {isLoading ? "Deleting..." : "Delete"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setDeleteOpen(false)} className="rounded-lg">
+                Cancel
+              </Button>
+              <Button
+                variant="destructive"
+                onClick={confirmDelete}
+                disabled={isLoading}
+                className="rounded-lg"
+              >
+                {isLoading ? "Deleting..." : "Delete"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
     </SidebarGroup>
   )
 }
