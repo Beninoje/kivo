@@ -31,6 +31,7 @@ const GenerateFormPlanClient = ({ user }: Props) => {
         age: "",
         heightCm: "",
         weightKg: "",
+        sex: "",
         targetWeightKg: "",
         activityLevel: "",
         experience: "",
@@ -44,6 +45,7 @@ const GenerateFormPlanClient = ({ user }: Props) => {
         if (!form.age) newErrors.age = "Age is required"
         if (!form.heightCm) newErrors.heightCm = "Height is required"
         if (!form.weightKg) newErrors.weightKg = "Weight is required"
+        if (!form.sex) newErrors.sex = "Sex is required"
         if (!form.targetWeightKg) newErrors.targetWeightKg = "Target weight is required"
         if (!form.activityLevel) newErrors.activityLevel = "Select activity level"
         if (!form.experience) newErrors.experience = "Select experience"
@@ -164,16 +166,31 @@ const GenerateFormPlanClient = ({ user }: Props) => {
 
                 {/* Target weight */}
                 <div className="space-y-2">
-                <Label>Target Weight</Label>
-                <Input
-                    type="number"
-                    value={form.targetWeightKg}
-                    onChange={(e) => update("targetWeightKg", e.target.value)}
-                    
-                />
-                    {errors.targetWeightKg && (
-                        <p className="text-xs text-red-500">{errors.targetWeightKg}</p>
-                    )}
+                    <Label>Target Weight</Label>
+                    <Input
+                        type="number"
+                        value={form.targetWeightKg}
+                        onChange={(e) => update("targetWeightKg", e.target.value)}
+                        
+                    />
+                        {errors.targetWeightKg && (
+                            <p className="text-xs text-red-500">{errors.targetWeightKg}</p>
+                        )}
+                </div>
+                <div className="space-y-2">
+                    <Label>Sex</Label>
+                    <Select onValueChange={(v) => update("sex", v)}>
+                    <SelectTrigger>
+                        <SelectValue placeholder="Select sex" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="MALE">Male</SelectItem>
+                        <SelectItem value="FEMALE">Female</SelectItem>
+                    </SelectContent>
+                    </Select>
+                        {errors.sex && (
+                            <p className="text-xs text-red-500">{errors.sex}</p>
+                        )}
                 </div>
 
                 {/* Selects */}

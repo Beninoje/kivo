@@ -40,6 +40,7 @@ export const aiOutputSchema = z.object({
     age: z.number(),
     heightCm: z.number(),
     weightKg: z.number(),
+    sex: z.enum(["MALE", "FEMALE"]),
     activityLevel: z.enum(["SEDENTARY", "LIGHT", "MODERATE", "VERY_ACTIVE", "ATHLETE"]),
     experience: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED"]),
     primaryGoal: z.enum(["FAT_LOSS", "MUSCLE_GAIN", "STRENGTH", "ENDURANCE", "RECOMPOSITION", "GENERAL_FITNESS"]),

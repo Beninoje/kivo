@@ -74,6 +74,7 @@ STRICT JSON SCHEMA (FOLLOW EXACTLY):
 
 "fitnessProfile": {
 "age": number,
+"sex": "MALE | FEMALE",
 "heightCm": number,
 "weightKg": number,
 "activityLevel": "SEDENTARY | LIGHT | MODERATE | VERY_ACTIVE | ATHLETE",

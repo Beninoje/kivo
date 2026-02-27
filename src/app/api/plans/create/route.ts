@@ -22,6 +22,7 @@ export async function POST(req:Request){
             ? null
             : Number(form.targetWeightKg);
         const activityLevel = form.activityLevel;
+        const sex = form.sex;
         const experience = form.experience;
         const primaryGoal = form.primaryGoal;
         const dietaryRestrictions = form.dietaryRestrictions ?? "NONE";
@@ -30,7 +31,8 @@ export async function POST(req:Request){
             !Number.isFinite(age) ||
             !Number.isFinite(heightCm) ||
             !Number.isFinite(weightKg) ||
-            (targetWeightKg !== null && !Number.isFinite(targetWeightKg))
+            (targetWeightKg !== null && !Number.isFinite(targetWeightKg)) ||
+            !sex
         ) {
             return new Response(JSON.stringify({ error: "Invalid numeric inputs" }), { status: 400 });
         }
@@ -53,6 +55,7 @@ export async function POST(req:Request){
   "age": ${age},
   "heightCm": ${heightCm},
   "weightKg": ${weightKg},
+  "sex": "${sex}",
   "targetWeightKg": ${targetWeightKg === null ? "null" : targetWeightKg},
   "activityLevel": "${activityLevel}",
   "experience": "${experience}",

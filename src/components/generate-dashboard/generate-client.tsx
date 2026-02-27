@@ -72,6 +72,7 @@ You are an AI Fitness Coach and Nutrition Coach.
 
 Ask the user questions to fill out a fitness profile for BOTH a workout plan and a diet plan:
 • age, height, weight
+• sex
 • activity level, experience
 • primary goal, target weight
 • dietary restrictions
@@ -98,7 +99,10 @@ After calling function say EXACTLY:
                   age: { type: "number" },
                   heightCm: { type: "number" },
                   weightKg: { type: "number" },
-
+                  sex: {
+                    type: "string",
+                    enum: ["MALE", "FEMALE"],
+                  },
                   activityLevel: {
                     type: "string",
                     enum: [
@@ -151,6 +155,7 @@ After calling function say EXACTLY:
                   "age",
                   "heightCm",
                   "weightKg",
+                  "sex",
                   "activityLevel",
                   "experience",
                   "primaryGoal",

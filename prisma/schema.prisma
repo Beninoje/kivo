@@ -43,6 +43,7 @@ model FitnessProfile{
   id            Int      @id @default(autoincrement())
   userId        String      @unique
   age           Int
+  sex           Sex?
   heightCm      Float
   weightKg      Float
 
