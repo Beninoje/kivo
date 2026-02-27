@@ -38,7 +38,7 @@ export async function POST(request: Request) {
             create: { ...aiOutputWithIds.fitnessProfile, userId },
           });
           
-          await prisma.plan.create({
+          const createdPlan = await prisma.plan.create({
             data: {
               name: aiOutputWithIds.planName,
               workoutPlan: aiOutputWithIds.workoutPlan,
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
               userId,
             },
           });
-        return new Response(JSON.stringify({ success: true }), { status: 200 });
+        return new Response(JSON.stringify({ success: true, planId: createdPlan.id }), { status: 200 });
     } catch (error) {
        console.error(error);
         return new Response(JSON.stringify({ error: "Failed to process conversation" }), { status: 500 }); 

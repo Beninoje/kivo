@@ -12,10 +12,12 @@ import { cn } from '@/utils';
 import Balancer from 'react-wrap-balancer';
 import Image from 'next/image';
 import Container from "../global/container";
-
+import { useUser } from '@clerk/nextjs';
 
 
 const Hero = () => {
+
+    const {user} = useUser();
 
     const badge = "Meet Kivo";
     const description = "Track habits, visualize progress, and build healthier routines with Kivo.";
@@ -101,15 +103,15 @@ const Hero = () => {
                         className={cn("flex items-center gap-4 flex-wrap justify-center mt-8")}
                     >
                         <Link href={Routes.Dashboard}>
-                            <Button size="lg">
-                                Start for free
+                            <Button size="lg" variant="primary" className='rounded-md'>
+                               {user ? "Dashboard" : "Start for free"}
                             </Button>
                         </Link>
-                        <Link href={Routes.Home}>
-                            <Button size="lg" variant="outline">
+                        {/* <Link href={Routes.Home}>
+                            <Button size="lg" variant="outline" className='rounded-md'>
                                 Get demo
                             </Button>
-                        </Link>
+                        </Link> */}
                     </motion.div>
                 </div>
 
@@ -124,16 +126,16 @@ const Hero = () => {
 
                         <div className="rounded-lg md:rounded-[24px] border border-foreground/10 bg-background overflow-hidden">
                             <Image
-                                src="/images/dashboard.png"
+                                src="/images/kivo_homepage.png"
                                 alt="Dashboard Preview"
                                 width={2896}
                                 height={1804}
                                 priority
-                                className="w-full h-auto lg:hidden"
+                                className="w-full h-auto "
                             />
-                            <div className="hidden lg:block">
+                            {/* <div className="hidden lg:block">
                                 <Dashboard />
-                            </div>
+                            </div> */}
                         </div>
                     </div>
                     <div className="absolute inset-x-0 bottom-0 z-20 w-full h-3/4 bg-linear-to-t from-background to-background/0 from-10% pointer-events-none" />

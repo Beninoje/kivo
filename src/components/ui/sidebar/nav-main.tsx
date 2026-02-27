@@ -61,7 +61,6 @@ type NavMainProps = {
 
 export function NavMain({ plans }: NavMainProps) {
   const { isMobile,open } = useSidebar()
-  console.log("OPEN:", open);
   const {
     submitEdit, 
     confirmDelete, 

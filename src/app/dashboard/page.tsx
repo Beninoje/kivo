@@ -14,7 +14,6 @@ export const dynamic = "force-dynamic";
 const HomeDashboard = async () => {
   const userDB = await getCurrentUser();
   
-  console.log("USER DB:", userDB);
   const plainUser = userDB
     ? {
         id: userDB!.id!.toString(),

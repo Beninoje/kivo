@@ -551,7 +551,7 @@ const EditPlanUI = ({plan}: PlanProps) => {
 
 
   return (
-     <div className='h-full mx-auto max-w-7xl px-6 space-y-10 pb-10'>
+     <div className=' mx-auto max-w-7xl px-6 space-y-10 pb-10'>
       <div className="pt-10">
         <header className='w-full text-left'>
           <h1 className='text-3xl font-semibold'>Plan: {plan.name}</h1>

@@ -25,6 +25,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import Image from "next/image"
+import { Routes } from "@/constants"
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state"
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
@@ -341,6 +342,7 @@ function SidebarHeader({ className }: React.ComponentProps<"div">) {
         <div className="flex items-center gap-2">
           {open ? (
             <>
+            <a href={Routes.Home} className="flex items-center gap-2">
               <Image
                 src="/icons/kivo.png"
                 alt="Kivo Logo"
@@ -348,6 +350,7 @@ function SidebarHeader({ className }: React.ComponentProps<"div">) {
                 height={24}
               />
               <span className="text-xl font-semibold">Kivo</span>
+            </a>
             </>
           ) : (
             

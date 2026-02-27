@@ -9,18 +9,7 @@ export const NAV_LINKS = [
         label: "Workflow",
         href: Routes.Workflow,
     },
-    {
-        label: "Capabilities",
-        href: Routes.Capabilities,
-    },
-    {
-        label: "Integrations",
-        href: Routes.Integrations,
-    },
-    {
-        label: "Membership",
-        href: Routes.Membership,
-    },
+
 ] as const;
 
 export const footerLinks = {
@@ -43,6 +32,7 @@ export const footerLinks = {
         { label: "Contact", href: "#" }
     ]
 };
+
 
 export const socialLinks = [
     { label: "X", href: "https://x.com", icon: "x" },

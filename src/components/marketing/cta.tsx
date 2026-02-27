@@ -7,8 +7,10 @@ import { Routes } from '@/constants';
 import { motion } from 'motion/react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useUser } from '@clerk/nextjs';
 
 const Cta = () => {
+    const {user} = useUser();
     return (
         <section className="w-full py-16 lg:pt-24 relative overflow-hidden">
             <Wrapper>
@@ -106,8 +108,8 @@ const Cta = () => {
                                 className="mt-6"
                             >
                                 <Link href={Routes.Dashboard}>
-                                    <Button size="lg" className="text-base">
-                                        Start for free
+                                    <Button size="lg" variant="outline" className='rounded-md text-base'>
+                                        {user ? "Dashboard" : "Start for free"}
                                     </Button>
                                 </Link>
                             </motion.div>

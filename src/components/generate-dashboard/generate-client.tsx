@@ -7,6 +7,8 @@ import { cleanConversation } from "@/utils";
 import { useRouter } from "next/navigation";
 import Vapi from "@vapi-ai/web";
 import { TalkingDots } from "./talking-indicator";
+import { ProgressWithLabel } from "../ui/progress-with-label";
+import { Dialog, DialogContent } from "../ui/dialog";
 
 type Props = {
   user: {
@@ -32,6 +34,8 @@ const GenerateClientPage = ({ user }: Props) => {
   const profileCompletedRef = useRef(false);
   const endCallTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const completionPhraseDetectedRef = useRef(false);
+  const [loading, setLoading] = useState(false);
+  const [progress, setProgress] = useState(0);
 
   /* ---------------- ASSISTANT CONFIG ---------------- */
 
@@ -40,7 +44,7 @@ const GenerateClientPage = ({ user }: Props) => {
 
     firstMessage: `Hey ${
       user?.firstName || "there"
-    }! I'm your fitness coach. Want to build a workout plan, an eating plan, or both?`,
+    }! I'm your fitness coach. Let's build both a workout plan and a diet plan for you today.`,
 
     transcriber: {
       provider: "deepgram",
@@ -66,18 +70,18 @@ const GenerateClientPage = ({ user }: Props) => {
           content: `
 You are an AI Fitness Coach and Nutrition Coach.
 
-Ask the user questions to fill out a fitness profile:
+Ask the user questions to fill out a fitness profile for BOTH a workout plan and a diet plan:
 • age, height, weight
 • activity level, experience
 • primary goal, target weight
 • dietary restrictions
 
-Ask ONE question at a time.
+Ask ONE question at a time. You are always generating BOTH plans.
 
 Once all info is collected call "submitFitnessProfile".
 
 After calling function say EXACTLY:
-"Perfect! I've created your plan. Talk to you soon!"
+"Perfect! I've created your plans. Talk to you soon!"
           `,
         },
       ],
@@ -216,13 +220,14 @@ After calling function say EXACTLY:
 
       vapiRef.current.on("call-end", async () => {
         setCallStarted(false);
+        setLoading(true);
 
         if (endCallTimeoutRef.current) {
           clearTimeout(endCallTimeoutRef.current);
           endCallTimeoutRef.current = null;
         }
 
-        // ⭐ allow last transcript chunks to flush
+        
         setTimeout(async () => {
           await saveConversation();
         }, 500);
@@ -308,9 +313,15 @@ After calling function say EXACTLY:
     if (
       !profileCompletedRef.current &&
       !completionPhraseDetectedRef.current
-    ) return;
+    ) {
+      setLoading(false);
+      return;
+    }
 
-    if (!conversationRef.current.length) return;
+    if (!conversationRef.current.length) {
+      setLoading(false);
+      return;
+    }
 
     setIsProcessing(true);
 
@@ -324,7 +335,12 @@ After calling function say EXACTLY:
 
       const cleaned = cleanConversation(text);
 
-      await fetch("/api/generate-plan", {
+      console.log("GENERATE REQUEST", {
+        userId: user?.id,
+        conversationLength: cleaned.length,
+      });
+
+      const response = await fetch("/api/generate-plan", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -332,10 +348,24 @@ After calling function say EXACTLY:
           userId: user?.id,
         }),
       });
+      const responseText = await response.clone().text();
+      console.log("GENERATE RESPONSE", {
+        ok: response.ok,
+        status: response.status,
+        body: responseText,
+      });
 
-      router.push("/dashboard/plans");
+      const data = responseText ? JSON.parse(responseText) : null;
+      if (response.ok && data?.planId) {
+        console.log("PLAN ID", data.planId);
+        router.push(`/dashboard/plans/${data.planId}`);
+      } else {
+        console.log("ERROR", data?.error || "Unknown error");
+        router.push("/dashboard");
+      }
     } finally {
       setIsProcessing(false);
+      setLoading(false);
     }
   };
 
@@ -351,7 +381,7 @@ After calling function say EXACTLY:
   setConversation([]);
   conversationRef.current = [];
   profileCompletedRef.current = false;
-completionPhraseDetectedRef.current = false;
+  completionPhraseDetectedRef.current = false;
 
   setCallStarted(true);
 
@@ -363,7 +393,23 @@ completionPhraseDetectedRef.current = false;
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [conversation]);
+  
+  useEffect(() => {
+    if (loading) {
+        const totalTime = 30_000; // 30 seconds
+        const intervalTime = 700; // update every 0.5s
+        const increments = totalTime / intervalTime; // number of steps
+        const incrementValue = 95 / increments; // reach 95% by the end
 
+        const interval = setInterval(() => {
+        setProgress((p) => Math.min(p + incrementValue, 95));
+        }, intervalTime);
+
+        return () => clearInterval(interval);
+    } else {
+        setProgress(0);
+    }
+    }, [loading]);
 
   return (
     <div className="flex h-screen justify-center items-center mx-auto max-w-7xl px-6 space-y-10">
@@ -455,6 +501,12 @@ completionPhraseDetectedRef.current = false;
           </Button>
         </div>
       </div>
+      <Dialog open={loading} >
+            <DialogContent className="w-125  flex flex-col gap-4 text-center p-10 justify-around">
+                <ProgressWithLabel progress={progress} />
+                <p className='text-xs text-muted-foreground'>Please wait while your plan is being generated...</p>
+            </DialogContent>
+        </Dialog>
     </div>
   );
 };

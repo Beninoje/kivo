@@ -41,7 +41,7 @@ const Navbar = () => {
                     isOpen ? "h-[calc(100dvh-2rem)]" : "h-14 md:h-16"
                 )}
             >
-                <div className="backdrop-blur-xl rounded-xl lg:rounded-full border border-[rgba(255,255,255,0.1)] h-full flex flex-col overflow-hidden relative">
+                <div className="backdrop-blur-xl rounded-xl border border-[rgba(255,255,255,0.1)] h-full flex flex-col overflow-hidden relative">
                     <div className="flex items-center justify-between w-full px-4 min-h-14 md:min-h-16 shrink-0 pb-1">
                         <div className="flex items-center flex-1 lg:flex-none">
                             <Link href={Routes.Home} className="text-lg font-semibold text-foreground flex items-center gap-2">
@@ -65,7 +65,7 @@ const Navbar = () => {
                         <div className="flex items-center gap-2 lg:gap-3">
                             
                             <Link href={ user ? Routes.Dashboard :Routes.SignUp}>
-                                <Button variant="white" className="hidden lg:flex">
+                                <Button variant="primary" className="hidden lg:flex rounded-md">
                                     {user ? "Dashboard" : "Start for free"}
                                 </Button>
                             </Link>

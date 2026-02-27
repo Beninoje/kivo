@@ -12,8 +12,8 @@ import { PlanProps } from '@/constants/types'
 export const PlanIdUI = ({plan}: PlanProps) => {
   const router = useRouter();
   return (
-    <div className='h-screen mx-auto max-w-7xl px-6 space-y-10 pb-4'>
-      <div className="pt-10">
+    <div className=' mx-auto max-w-7xl px-6  pb-4'>
+      <div className="pt-10 ">
         <header className='w-full '>
           <nav className="flex sm:flex-row flex-col justify-between items-start sm:items-center border-b pb-4">
             <div className="text-left">
