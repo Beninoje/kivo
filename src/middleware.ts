@@ -10,6 +10,9 @@ export default clerkMiddleware(async(auth, req) => {
     if (!userId && url.startsWith("/dashboard")) {
         return NextResponse.redirect(new URL("/auth/sign-in", req.url));
     }
+    if(userId && url.startsWith("/auth/sign-in") || url.startsWith("/auth/sign-up")) {
+        return NextResponse.redirect(new URL("/dashboard", req.url));
+    }
 
 
     return NextResponse.next();
