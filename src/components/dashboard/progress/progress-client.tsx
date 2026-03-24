@@ -660,7 +660,7 @@ const ProgressClient = ({user}: Props) => {
                           <div className="text-xs text-muted-foreground">Today: {dayName}</div>
                         </div>
                         <a
-                          href={`/dashboard/plan/${plan.id}`}
+                          href={`/dashboard/plans/${plan.id}`}
                           className="inline-flex items-center gap-1 text-sm transition group hover:bg-accent hover:text-accent-foreground hover:shadow focus:outline-none rounded-md px-2 py-1 ghost-variant"
                           style={{}}
                         >
